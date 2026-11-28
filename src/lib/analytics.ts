@@ -18,7 +18,7 @@ export function trackEvent(name: string, params?: Record<string, unknown>) {
   window.gtag("event", name, params);
 }
 
-/** Conversione primaria: invio preventivo / form contatti */
+/** Conversione primaria: invio preventivo / form contatti / pagina grazie */
 export function trackLeadConversion(
   method = "contact_form",
   tipoServizio?: string,
@@ -26,7 +26,11 @@ export function trackLeadConversion(
   const consent = readConsent();
   if (!consent?.analytics && !consent?.marketing) return;
 
-  trackEvent("generate_lead", { method });
+  // Evento raccomandato GA4 — va segnato come "evento chiave" in Analytics
+  trackEvent("generate_lead", {
+    method,
+    currency: "EUR",
+  });
 
   const mapped =
     tipoServizio ??
@@ -36,7 +40,9 @@ export function trackLeadConversion(
         ? "chiavi_in_mano_roma"
         : method.includes("remoto") || method.includes("distanza")
           ? "distanza"
-          : "online");
+          : method.includes("thank_you")
+            ? "online"
+            : "online");
 
   trackLeadPreventivoSubmit({ tipo_servizio: mapped });
 
@@ -45,6 +51,8 @@ export function trackLeadConversion(
   if (consent?.marketing && adsId && label) {
     window.gtag?.("event", "conversion", {
       send_to: `${adsId}/${label}`,
+      // aiuta a non perdere l’hit in navigazione
+      transport_type: "beacon",
     });
   }
 }

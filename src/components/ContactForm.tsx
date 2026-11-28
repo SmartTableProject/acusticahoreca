@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { site } from "@/data/site";
-import { trackLeadConversion } from "@/lib/analytics";
 import { appendUtmToFormData } from "@/lib/utm";
 
 type FormState = "idle" | "loading" | "success" | "error";
@@ -89,9 +88,20 @@ export function ContactForm({
         return;
       }
 
-      trackLeadConversion(
-        defaultProdotto ? "product_form" : defaultMessaggio ? "preventivo_wizard" : "contact_form",
-      );
+      // Conversione GA/Ads solo su /contatti/grazie (evita hit persi + doppi)
+      try {
+        sessionStorage.setItem(
+          "nrs_lead_method",
+          defaultProdotto
+            ? "product_form"
+            : defaultMessaggio
+              ? "preventivo_wizard"
+              : "contact_form",
+        );
+        sessionStorage.removeItem("nrs_lead_tracked");
+      } catch {
+        /* ignore */
+      }
       router.push("/contatti/grazie");
     } catch {
       setState("error");

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DossierPageFrame } from "@/components/dossier/DossierPageFrame";
+import { GrazieConversionTracker } from "@/components/GrazieConversionTracker";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -17,6 +18,7 @@ export default function ContattiGraziePage() {
       backHref="/"
       backLabel="Home"
     >
+      <GrazieConversionTracker />
       <div className="border border-stone-400/50 bg-white/90 p-6 md:p-8">
         <p className="text-base leading-relaxed text-stone-600">
           Abbiamo ricevuto i tuoi dati. Di solito rispondiamo entro{" "}
