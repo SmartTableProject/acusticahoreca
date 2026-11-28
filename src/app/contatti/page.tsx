@@ -52,6 +52,36 @@ export default async function ContattiPage({ searchParams }: Props) {
         {site.piva}.
       </p>
 
+      {/* CTA primaria per chi non vuole compilare moduli */}
+      <div className="mb-4 flex flex-col gap-3 border border-[#25D366]/35 bg-[#25D366]/8 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold text-nrs-hero">
+            Via più veloce: WhatsApp o telefono
+          </p>
+          <p className="mt-0.5 text-xs text-stone-600">
+            Ti rispondiamo in {site.responseTime}. Nessun impegno.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <a
+            href={`${site.whatsappUrl}?text=${encodeURIComponent(
+              "Salve, vorrei un preventivo per la correzione acustica del mio locale.",
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="cursor-pointer bg-[#25D366] px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white hover:brightness-95"
+          >
+            WhatsApp {site.phone}
+          </a>
+          <a
+            href={`tel:${site.phoneTel}`}
+            className="cursor-pointer border border-nrs-hero px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-nrs-hero hover:border-nrs-accent hover:text-nrs-accent"
+          >
+            Chiama
+          </a>
+        </div>
+      </div>
+
       <div className="grid gap-3 md:grid-cols-2 md:gap-4">
         <div className="border border-stone-400/50 bg-white/90 p-5 md:p-6">
           <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-nrs-accent">
@@ -101,14 +131,6 @@ export default async function ContattiPage({ searchParams }: Props) {
           </div>
           <div className="mt-6 flex flex-wrap gap-2">
             <a
-              href={site.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="cursor-pointer bg-nrs-accent px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white hover:bg-nrs-accent-hover"
-            >
-              WhatsApp
-            </a>
-            <a
               href="/preventivo"
               className="cursor-pointer border border-nrs-hero px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-nrs-hero hover:border-nrs-accent hover:text-nrs-accent"
             >
@@ -120,9 +142,13 @@ export default async function ContattiPage({ searchParams }: Props) {
 
         <div className="border border-stone-400/50 bg-white p-5 md:p-6">
           <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-nrs-accent">
-            Modulo richiesta
+            Oppure compila il modulo
           </p>
-          <ContactForm defaultTipo={tipo} defaultProdotto={params.prodotto} />
+          <ContactForm
+            defaultTipo={tipo}
+            defaultProdotto={params.prodotto}
+            hideWhatsAppStrip
+          />
         </div>
       </div>
     </DossierPageFrame>

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { site } from "@/data/site";
+import { trackWhatsAppClick } from "@/lib/analytics";
 import { appendUtmToFormData } from "@/lib/utm";
 
 type FormState = "idle" | "loading" | "success" | "error";
@@ -13,6 +14,8 @@ type Props = {
   defaultLocale?: string;
   defaultMessaggio?: string;
   showUpload?: boolean;
+  /** Nasconde la riga WhatsApp sopra il form (es. se già in pagina) */
+  hideWhatsAppStrip?: boolean;
 };
 
 const MAX_FILES = 3;
@@ -25,6 +28,7 @@ export function ContactForm({
   defaultLocale = "ristorante",
   defaultMessaggio = "",
   showUpload = true,
+  hideWhatsAppStrip = false,
 }: Props) {
   const router = useRouter();
   const [state, setState] = useState<FormState>("idle");
@@ -64,7 +68,6 @@ export function ContactForm({
     const form = e.currentTarget;
     const data = new FormData(form);
 
-    // Re-attach selected files (input may be cleared on re-renders)
     data.delete("foto");
     for (const f of files) {
       data.append("foto", f);
@@ -88,7 +91,6 @@ export function ContactForm({
         return;
       }
 
-      // Conversione GA/Ads solo su /contatti/grazie (evita hit persi + doppi)
       try {
         sessionStorage.setItem(
           "nrs_lead_method",
@@ -116,156 +118,202 @@ export function ContactForm({
     defaultMessaggio ||
     (defaultProdotto ? `Mi interessa il prodotto: ${defaultProdotto}. ` : "");
 
+  const waHref = `${site.whatsappUrl}?text=${encodeURIComponent(
+    defaultMessaggio
+      ? `Salve, richiesta dal sito:\n${defaultMessaggio.slice(0, 400)}`
+      : "Salve, vorrei un preventivo per la correzione acustica del mio locale.",
+  )}`;
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-5" encType="multipart/form-data">
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label htmlFor="nome" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-nrs-grey">
-            Nome *
-          </label>
-          <input id="nome" name="nome" required className={inputClass} />
+    <div className="space-y-5">
+      {!hideWhatsAppStrip ? (
+        <div className="flex flex-col gap-2 border border-[#25D366]/40 bg-[#25D366]/8 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-stone-700">
+            Preferisci parlare subito? Scrivici su WhatsApp — rispondiamo in{" "}
+            {site.responseTime}.
+          </p>
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackWhatsAppClick("contact_form_strip")}
+            className="inline-flex shrink-0 cursor-pointer items-center justify-center bg-[#25D366] px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white hover:brightness-95"
+          >
+            Apri WhatsApp
+          </a>
         </div>
-        <div>
-          <label htmlFor="email" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-nrs-grey">
-            Email *
-          </label>
-          <input id="email" name="email" type="email" required className={inputClass} />
-        </div>
-      </div>
+      ) : null}
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label htmlFor="telefono" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-nrs-grey">
-            Telefono
-          </label>
-          <input id="telefono" name="telefono" type="tel" className={inputClass} />
+      <form onSubmit={handleSubmit} className="space-y-5" encType="multipart/form-data">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="nome" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-nrs-grey">
+              Nome *
+            </label>
+            <input id="nome" name="nome" required autoComplete="name" className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="telefono" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-nrs-grey">
+              Telefono *
+            </label>
+            <input
+              id="telefono"
+              name="telefono"
+              type="tel"
+              required
+              autoComplete="tel"
+              placeholder="Per richiamarti in giornata"
+              className={inputClass}
+            />
+          </div>
         </div>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="email" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-nrs-grey">
+              Email *
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="citta" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-nrs-grey">
+              Città / Provincia *
+            </label>
+            <input
+              id="citta"
+              name="citta"
+              required
+              placeholder="Es. Roma, Latina, Perugia..."
+              className={inputClass}
+            />
+          </div>
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="tipoRichiesta" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-nrs-grey">
+              Cosa ti serve *
+            </label>
+            <select
+              id="tipoRichiesta"
+              name="tipoRichiesta"
+              required
+              className={inputClass}
+              value={tipo}
+              onChange={(e) => setTipo(e.target.value)}
+            >
+              <option value="prodotto-online">Preventivo materiali / kit</option>
+              <option value="consulenza-remota">Studio su foto e planimetria</option>
+              <option value="sopralluogo-roma">Sopralluogo a Roma e provincia</option>
+              <option value="installazione-partner">Installazione fuori Roma</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="locale" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-nrs-grey">
+              Tipo locale
+            </label>
+            <select
+              id="locale"
+              name="locale"
+              className={inputClass}
+              defaultValue={defaultLocale}
+              key={defaultLocale}
+            >
+              <option value="ristorante">Ristorante / Bar</option>
+              <option value="pizzeria">Pizzeria</option>
+              <option value="hotel">Hotel</option>
+              <option value="ufficio">Ufficio</option>
+              <option value="altro">Altro</option>
+            </select>
+          </div>
+        </div>
+
+        {defaultProdotto ? (
+          <input type="hidden" name="prodotto" value={defaultProdotto} />
+        ) : null}
+
         <div>
-          <label htmlFor="citta" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-nrs-grey">
-            Città / Provincia *
+          <label htmlFor="messaggio" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-nrs-grey">
+            Messaggio *
           </label>
-          <input
-            id="citta"
-            name="citta"
+          <textarea
+            id="messaggio"
+            name="messaggio"
             required
-            placeholder="Es. Roma, Latina, Perugia..."
+            rows={4}
+            key={initialMessaggio}
+            defaultValue={initialMessaggio}
+            placeholder="Es. sala da 80 mq, troppo eco la sera, soffitto alto…"
             className={inputClass}
           />
         </div>
-      </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label htmlFor="tipoRichiesta" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-nrs-grey">
-            Tipo richiesta *
-          </label>
-          <select
-            id="tipoRichiesta"
-            name="tipoRichiesta"
-            required
-            className={inputClass}
-            value={tipo}
-            onChange={(e) => setTipo(e.target.value)}
-          >
-            <option value="prodotto-online">Prodotto standard — preventivo rapido</option>
-            <option value="consulenza-remota">Consulenza a distanza (foto/planimetria)</option>
-            <option value="sopralluogo-roma">Sopralluogo Roma e provincia</option>
-            <option value="installazione-partner">Installazione con partner (fuori Roma)</option>
-          </select>
-        </div>
-        <div>
-          <label htmlFor="locale" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-nrs-grey">
-            Tipo locale
-          </label>
-          <select
-            id="locale"
-            name="locale"
-            className={inputClass}
-            defaultValue={defaultLocale}
-            key={defaultLocale}
-          >
-            <option value="ristorante">Ristorante / Bar</option>
-            <option value="pizzeria">Pizzeria</option>
-            <option value="hotel">Hotel</option>
-            <option value="ufficio">Ufficio</option>
-            <option value="altro">Altro</option>
-          </select>
-        </div>
-      </div>
+        {showUpload ? (
+          <div>
+            <label htmlFor="foto" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-nrs-grey">
+              Foto sala (facoltativo, max {MAX_FILES})
+            </label>
+            <input
+              id="foto"
+              name="foto"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              onChange={(e) => {
+                onFilesChange(e.target.files);
+                e.target.value = "";
+              }}
+              className="block w-full text-sm text-stone-600 file:mr-4 file:border-0 file:bg-nrs-hero file:px-4 file:py-2 file:text-xs file:font-bold file:uppercase file:text-white"
+            />
+            <p className="mt-1 text-xs text-stone-500">
+              JPG, PNG o WebP · max 4 MB · con le foto il preventivo è più preciso
+            </p>
+            {files.length > 0 ? (
+              <ul className="mt-2 space-y-1 text-xs text-stone-700">
+                {files.map((f) => (
+                  <li key={f.name + f.size} className="flex items-center justify-between gap-2">
+                    <span className="truncate">{f.name}</span>
+                    <button
+                      type="button"
+                      className="shrink-0 font-semibold text-nrs-accent"
+                      onClick={() => setFiles((prev) => prev.filter((x) => x !== f))}
+                    >
+                      Rimuovi
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
 
-      {defaultProdotto && (
-        <input type="hidden" name="prodotto" value={defaultProdotto} />
-      )}
-
-      <div>
-        <label htmlFor="messaggio" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-nrs-grey">
-          Messaggio *
-        </label>
-        <textarea
-          id="messaggio"
-          name="messaggio"
-          required
-          rows={5}
-          key={initialMessaggio}
-          defaultValue={initialMessaggio}
-          placeholder="Descrivi il problema: troppo eco, non si sentono le conversazioni... Allega foto se puoi."
-          className={inputClass}
-        />
-      </div>
-
-      {showUpload && (
-        <div>
-          <label htmlFor="foto" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-nrs-grey">
-            Foto sala / planimetria (max {MAX_FILES})
-          </label>
-          <input
-            id="foto"
-            name="foto"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-            onChange={(e) => {
-              onFilesChange(e.target.files);
-              e.target.value = "";
-            }}
-            className="block w-full text-sm text-stone-600 file:mr-4 file:border-0 file:bg-nrs-hero file:px-4 file:py-2 file:text-xs file:font-bold file:uppercase file:text-white"
-          />
-          <p className="mt-1 text-xs text-stone-500">JPG, PNG o WebP · max 4 MB ciascuno</p>
-          {files.length > 0 && (
-            <ul className="mt-2 space-y-1 text-xs text-stone-700">
-              {files.map((f) => (
-                <li key={f.name + f.size} className="flex items-center justify-between gap-2">
-                  <span className="truncate">{f.name}</span>
-                  <button
-                    type="button"
-                    className="shrink-0 font-semibold text-nrs-accent"
-                    onClick={() => setFiles((prev) => prev.filter((x) => x !== f))}
-                  >
-                    Rimuovi
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
-
-      <button
-        type="submit"
-        disabled={state === "loading"}
-        className="w-full bg-nrs-accent px-6 py-4 text-sm font-bold uppercase tracking-wide text-white hover:bg-nrs-accent-hover disabled:opacity-60 sm:w-auto"
-      >
-        {state === "loading" ? "Invio..." : "Invia richiesta"}
-      </button>
-
-      {message && (
-        <p
-          className={`text-sm ${state === "success" ? "text-green-800" : "text-red-700"}`}
-          role="status"
+        <button
+          type="submit"
+          disabled={state === "loading"}
+          className="w-full bg-nrs-accent px-6 py-4 text-sm font-bold uppercase tracking-wide text-white hover:bg-nrs-accent-hover disabled:opacity-60 sm:w-auto"
         >
-          {message}
+          {state === "loading" ? "Invio..." : "Richiedi preventivo"}
+        </button>
+        <p className="text-xs text-stone-500">
+          Risposta in {site.responseTime} · senza impegno · P.IVA {site.piva}
         </p>
-      )}
-    </form>
+
+        {message ? (
+          <p
+            className={`text-sm ${state === "success" ? "text-green-800" : "text-red-700"}`}
+            role="status"
+          >
+            {message}
+          </p>
+        ) : null}
+      </form>
+    </div>
   );
 }

@@ -109,10 +109,12 @@ export function AcousticCalculator({ compact = false }: Props) {
   }
 
   function preventivoHref() {
+    // mqCustom = parametro letto dal wizard (non mq_precisi: andava perso)
     const q = new URLSearchParams({
       step: "1",
+      locale: "ristorante",
       mq: mq <= 40 ? "s" : mq <= 80 ? "m" : mq <= 150 ? "l" : "xl",
-      mq_precisi: String(mq),
+      mqCustom: String(mq),
       from: "calcolatore",
       stima: `${result.rangeMinMq}-${result.rangeMaxMq}`,
     });

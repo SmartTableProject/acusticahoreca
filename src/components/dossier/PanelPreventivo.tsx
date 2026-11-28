@@ -6,7 +6,7 @@ import {
   type PreventivoQuery,
 } from "@/components/PreventivoWizard";
 import { SeoH1 } from "@/components/SeoH1";
-import { priceDisclaimer } from "@/data/products";
+import { priceDisclaimer, preventivoReassure } from "@/data/products";
 import { seoH1 } from "@/data/seo-copy";
 import { site } from "@/data/site";
 
@@ -21,11 +21,18 @@ type Props = {
   query?: PreventivoQuery;
 };
 
-/** Scheda 4 — wizard a link reali */
+/**
+ * Scheda Preventivo — prima il wizard (conversione), poi casi e calcolatore.
+ * Ordine pensato per il gestore che vuole scrivere subito, non “giocare” con la stima.
+ */
 export function PanelPreventivo({ query = {} }: Props) {
+  const waHref = `${site.whatsappUrl}?text=${encodeURIComponent(
+    "Salve, vorrei un preventivo per la correzione acustica del mio locale.",
+  )}`;
+
   return (
-    <div className="nrs-paper flex h-full min-h-0 overflow-hidden">
-      <div className="mx-auto grid h-full w-full max-w-6xl min-h-0 grid-cols-1 lg:grid-cols-[260px_1fr]">
+    <div className="nrs-paper flex min-h-0 md:h-full md:overflow-hidden">
+      <div className="mx-auto grid w-full max-w-6xl min-h-0 grid-cols-1 md:h-full lg:grid-cols-[260px_1fr]">
         <aside className="nrs-concrete-bg hidden min-h-0 overflow-y-auto border-r border-stone-300 lg:block">
           <div className="space-y-6 p-5">
             <div>
@@ -77,23 +84,59 @@ export function PanelPreventivo({ query = {} }: Props) {
           <h2 className="mt-1 font-serif text-2xl font-bold uppercase tracking-[0.02em] text-nrs-hero md:text-3xl">
             Richiedi il tuo preventivo
           </h2>
-          <p className="mt-2 text-xs text-stone-500">{priceDisclaimer}</p>
-          <div className="mt-4">
+          <p className="mt-2 max-w-2xl text-sm text-stone-600">
+            Quattro passi, oppure WhatsApp se preferisci parlare subito.{" "}
+            {preventivoReassure}
+          </p>
+          <p className="mt-1 text-xs text-stone-500">{priceDisclaimer}</p>
+
+          {/* Bypass immediato — niente scroll obbligatorio */}
+          <div className="mt-4 flex flex-wrap gap-2 border border-stone-200 bg-stone-50 p-3">
+            <a
+              href="#wizard"
+              className="inline-flex cursor-pointer items-center bg-nrs-accent px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white hover:bg-nrs-accent-hover"
+            >
+              Parti dal form guidato ↓
+            </a>
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex cursor-pointer items-center bg-[#25D366] px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white hover:brightness-95"
+            >
+              Scrivi su WhatsApp
+            </a>
+            <a
+              href="#calcolatore"
+              className="inline-flex cursor-pointer items-center border border-stone-300 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-stone-600 hover:border-nrs-accent hover:text-nrs-accent"
+            >
+              Solo stima mq
+            </a>
+          </div>
+
+          <div id="wizard" className="mt-6 scroll-mt-4">
+            <PreventivoWizard query={query} />
+          </div>
+
+          <div className="mt-8">
             <FeaturedCaseStrip
               limit={4}
               variant="compact"
-              title="Prima di scrivere — vedi lavori simili"
+              title="Lavori simili già fatti"
             />
           </div>
-          <div className="mt-5">
+
+          <div id="calcolatore" className="mt-8 scroll-mt-4">
+            <p className="mb-3 text-sm text-stone-600">
+              Vuoi prima un ordine di grandezza sui mq di materiale? Usa il
+              calcolatore, poi torna al form o apri WhatsApp.
+            </p>
             <AcousticCalculator />
           </div>
-          <div id="wizard" className="mt-6">
-            <PreventivoWizard query={query} />
-          </div>
+
           <p className="mt-5 text-center text-sm text-stone-500">
             <a
-              href={site.whatsappUrl}
+              href={waHref}
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold text-nrs-accent hover:underline"

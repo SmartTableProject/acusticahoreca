@@ -11,6 +11,19 @@ export function CookieBanner() {
     setVisible(!hasAnsweredConsent());
   }, []);
 
+  useEffect(() => {
+    // Alza il FAB WhatsApp sopra il banner, così non si coprono a vicenda
+    const root = document.documentElement;
+    if (visible) {
+      root.style.setProperty("--nrs-fab-lift", "7.5rem");
+    } else {
+      root.style.removeProperty("--nrs-fab-lift");
+    }
+    return () => {
+      root.style.removeProperty("--nrs-fab-lift");
+    };
+  }, [visible]);
+
   if (!visible) return null;
 
   function acceptAll() {

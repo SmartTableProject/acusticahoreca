@@ -1,8 +1,8 @@
 import { ContactForm } from "@/components/ContactForm";
 import {
   estimateWizardBand,
+  preventivoReassure,
   priceDisclaimer,
-  standardProducts,
 } from "@/data/products";
 import {
   localeTypes,
@@ -33,7 +33,7 @@ function buildHref(q: PreventivoQuery): string {
 
 /**
  * Wizard preventivo a LINK REALI (niente setState per avanzare).
- * Ogni "Continua" cambia URL → funziona anche se React è bloccato.
+ * Niente range € totali in pagina: spaventavano i clienti.
  */
 export function PreventivoWizard({ query }: { query: PreventivoQuery }) {
   const step = Math.min(3, Math.max(0, Number(query.step || "0") || 0));
@@ -47,13 +47,9 @@ export function PreventivoWizard({ query }: { query: PreventivoQuery }) {
 
   const mqPreset = mqPresets.find((p) => p.id === mqId);
   const mq =
-    mqCustom.trim() !== ""
-      ? Number(mqCustom)
-      : (mqPreset?.value ?? 60);
+    mqCustom.trim() !== "" ? Number(mqCustom) : (mqPreset?.value ?? 60);
   const mqLabel =
-    mqCustom.trim() !== ""
-      ? `${mq} mq`
-      : (mqPreset?.label ?? `${mq} mq`);
+    mqCustom.trim() !== "" ? `${mq} mq` : (mqPreset?.label ?? `${mq} mq`);
 
   const band = estimateWizardBand({
     mq: Number.isFinite(mq) ? mq : 0,
@@ -71,12 +67,17 @@ export function PreventivoWizard({ query }: { query: PreventivoQuery }) {
         : "da definire"
     }`,
     "",
-    band.label,
+    band.summaryLine,
     "",
     "Richiesta generata dal wizard preventivo sul sito.",
   ];
 
-  const base = { locale, mq: mqId, mqCustom: mqCustom || undefined, sup: superfici.join(",") };
+  const base = {
+    locale,
+    mq: mqId,
+    mqCustom: mqCustom || undefined,
+    sup: superfici.join(","),
+  };
 
   function toggleSup(id: string): string {
     const set = new Set(superfici);
@@ -104,7 +105,10 @@ export function PreventivoWizard({ query }: { query: PreventivoQuery }) {
                 {i + 1}. {label}
               </span>
               {i < steps.length - 1 ? (
-                <span className="mx-1 hidden h-px w-5 bg-stone-300 sm:block" aria-hidden />
+                <span
+                  className="mx-1 hidden h-px w-5 bg-stone-300 sm:block"
+                  aria-hidden
+                />
               ) : null}
             </li>
           ))}
@@ -124,7 +128,7 @@ export function PreventivoWizard({ query }: { query: PreventivoQuery }) {
               {localeTypes.map((opt) => (
                 <a
                   key={opt.id}
-                  href={buildHref({ ...base, step: "0", locale: opt.id })}
+                  href={buildHref({ ...base, step: "1", locale: opt.id })}
                   className={`cursor-pointer border px-4 py-4 text-left text-sm font-semibold transition ${
                     locale === opt.id
                       ? "border-nrs-accent bg-teal-50 text-nrs-hero"
@@ -132,6 +136,9 @@ export function PreventivoWizard({ query }: { query: PreventivoQuery }) {
                   }`}
                 >
                   {opt.label}
+                  <span className="mt-1 block text-[10px] font-normal uppercase tracking-wide text-stone-400">
+                    Continua →
+                  </span>
                 </a>
               ))}
             </div>
@@ -152,7 +159,7 @@ export function PreventivoWizard({ query }: { query: PreventivoQuery }) {
                   key={opt.id}
                   href={buildHref({
                     ...base,
-                    step: "1",
+                    step: "2",
                     mq: opt.id,
                     mqCustom: undefined,
                   })}
@@ -163,6 +170,9 @@ export function PreventivoWizard({ query }: { query: PreventivoQuery }) {
                   }`}
                 >
                   {opt.label}
+                  <span className="mt-1 block text-[10px] font-normal uppercase tracking-wide text-stone-400">
+                    Continua →
+                  </span>
                 </a>
               ))}
             </div>
@@ -171,7 +181,7 @@ export function PreventivoWizard({ query }: { query: PreventivoQuery }) {
               method="get"
               className="mt-6 border border-stone-200 bg-stone-50 p-4"
             >
-              <input type="hidden" name="step" value="1" />
+              <input type="hidden" name="step" value="2" />
               <input type="hidden" name="locale" value={locale} />
               <input type="hidden" name="sup" value={superfici.join(",")} />
               <label className="block text-xs font-bold uppercase tracking-wide text-stone-500">
@@ -190,7 +200,7 @@ export function PreventivoWizard({ query }: { query: PreventivoQuery }) {
                 type="submit"
                 className="mt-3 cursor-pointer bg-nrs-hero px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-white hover:bg-nrs-accent"
               >
-                Usa questi mq
+                Continua con questi mq →
               </button>
             </form>
           </div>
@@ -243,19 +253,22 @@ export function PreventivoWizard({ query }: { query: PreventivoQuery }) {
               })}
             </div>
 
-            <div className="mt-6 border border-stone-200 bg-stone-50 p-4">
-              <p className="text-sm font-semibold text-nrs-hero">{band.label}</p>
-              <p className="mt-2 text-xs leading-relaxed text-stone-500">
-                {band.note}
+            {/* Riepilogo SENZA totali € — rassicura e spinge all’invio */}
+            <div className="mt-6 border border-nrs-accent/25 bg-stone-50 p-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-nrs-accent">
+                Cosa ricevi dopo l&apos;invio
               </p>
-              <ul className="mt-4 space-y-1 text-xs text-stone-600">
-                {standardProducts.map((p) => (
-                  <li key={p.id}>
-                    <span className="font-semibold text-nrs-hero">{p.name}:</span>{" "}
-                    {p.priceBand}
-                  </li>
-                ))}
+              <p className="mt-2 text-sm font-semibold text-nrs-hero">
+                {band.label}
+              </p>
+              <ul className="mt-3 space-y-1.5 text-sm text-stone-600">
+                <li>· 1–2 opzioni di intervento (essenziale / completa)</li>
+                <li>· Importi chiari su materiale e, se serve, posa</li>
+                <li>· Risposta in 24–48 ore lavorative · senza impegno</li>
               </ul>
+              <p className="mt-3 text-xs leading-relaxed text-stone-500">
+                {preventivoReassure}
+              </p>
             </div>
           </div>
         ) : null}
@@ -267,7 +280,7 @@ export function PreventivoWizard({ query }: { query: PreventivoQuery }) {
             </h2>
             <p className="mt-2 text-sm text-stone-600">
               Il messaggio è già compilato con il riepilogo. Aggiungi foto sala
-              se puoi.
+              se puoi: così la quotazione è più precisa.
             </p>
             <div className="mt-4 border-l-2 border-nrs-accent bg-stone-50 px-4 py-3 text-sm text-stone-700">
               <p className="font-semibold text-nrs-hero">{band.label}</p>
