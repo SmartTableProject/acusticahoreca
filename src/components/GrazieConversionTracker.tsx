@@ -18,14 +18,17 @@ export function GrazieConversionTracker() {
     const key = "nrs_lead_tracked";
     if (sessionStorage.getItem(key) === "1") return;
 
+    // Solo dopo un invio form reale (metodo salvato dal ContactForm)
+    let method = "";
+    try {
+      method = sessionStorage.getItem("nrs_lead_method") || "";
+    } catch {
+      return;
+    }
+    if (!method) return;
+
     // Piccolo delay: aspetta gtag + consenso già applicato
     const t = window.setTimeout(() => {
-      let method = "thank_you_page";
-      try {
-        method = sessionStorage.getItem("nrs_lead_method") || method;
-      } catch {
-        /* ignore */
-      }
       trackLeadConversion(method);
       sessionStorage.setItem(key, "1");
       fired.current = true;
