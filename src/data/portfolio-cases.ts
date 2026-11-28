@@ -22,8 +22,8 @@ export type PortfolioCase = {
   indexable: boolean;
 };
 
-/** Progetti tecnici / non locali: copy onesto da documentazione, non “falso caso ristorante” */
-const NON_LOCALE = new Set([
+/** Archivio tecnico / non-locale: noindex (non competono come casi HoReCa) */
+export const NON_LOCALE = new Set([
   "dettaglio-struttura-di-supporto-con-misure",
   "documentazione",
   "progetti-3d",
@@ -73,6 +73,15 @@ function autoFeatured(project: PortfolioProject, locale: string, city: string) {
   }));
 }
 
+/** Thin senza scheda narrata: Google le vede come “discovered not indexed” — meglio noindex */
+function isThinWithoutStory(
+  project: PortfolioProject,
+  hasStory: boolean,
+): boolean {
+  if (hasStory) return false;
+  return project.imageCount <= 2;
+}
+
 export function getPortfolioCase(slug: string): PortfolioCase | null {
   const project = portfolioProjects.find((p) => p.id === slug);
   if (!project) return null;
@@ -81,10 +90,7 @@ export function getPortfolioCase(slug: string): PortfolioCase | null {
   const isLocale = !NON_LOCALE.has(project.id);
   const city = story?.city ?? "Roma";
   const locale = story?.locale ?? project.name;
-  const district =
-    story && DISTRICT_BY_PROJECT[project.id]
-      ? DISTRICT_BY_PROJECT[project.id]
-      : DISTRICT_BY_PROJECT[project.id];
+  const district = DISTRICT_BY_PROJECT[project.id];
 
   if (!isLocale) {
     return {
@@ -104,9 +110,11 @@ export function getPortfolioCase(slug: string): PortfolioCase | null {
         "Foto di dettaglio, strutture e fasi — non inventiamo una storia da ristorante dove non c’è.",
       featuredShots: autoFeatured(project, project.name, "Roma"),
       project,
-      indexable: true,
+      indexable: false,
     };
   }
+
+  const thin = isThinWithoutStory(project, Boolean(story));
 
   return {
     slug: project.id,
@@ -136,7 +144,7 @@ export function getPortfolioCase(slug: string): PortfolioCase | null {
     featuredShots:
       story?.featuredShots ?? autoFeatured(project, locale, city),
     project,
-    indexable: true,
+    indexable: !thin,
   };
 }
 
@@ -144,6 +152,13 @@ export function allPortfolioCases(): PortfolioCase[] {
   return portfolioProjects
     .map((p) => getPortfolioCase(p.id))
     .filter((c): c is PortfolioCase => c !== null);
+}
+
+/** Solo slug da mettere in sitemap / da spingere in GSC */
+export function indexablePortfolioSlugs(): string[] {
+  return allPortfolioCases()
+    .filter((c) => c.indexable)
+    .map((c) => c.slug);
 }
 
 export function portfolioCaseSlugParams() {

@@ -24,13 +24,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = getPortfolioCase(slug);
   if (!c) return {};
   return buildPageMetadata({
-    title: `Acustica ${c.locale} ${c.city}`,
-    description: `Caso studio correzione acustica ${c.locale} (${c.city}). ${c.risultato.slice(0, 80)} Preventivo in 24-48h.`,
+    title: `Correzione acustica ${c.locale} ${c.city} | Caso studio`,
+    description: `Caso studio correzione acustica ${c.locale} (${c.city}). ${c.risultato.slice(0, 90)} Preventivo in 24-48h.`,
     path: `/portfolio/${c.slug}`,
     ogImage:
       c.featuredShots?.[0]?.src ||
       c.project.cover ||
       c.project.images[0]?.src,
+    noIndex: !c.indexable,
   });
 }
 
