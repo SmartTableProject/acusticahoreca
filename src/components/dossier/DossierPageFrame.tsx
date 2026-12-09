@@ -31,10 +31,10 @@ export function DossierPageFrame({
     "line-clamp-2 font-serif text-base font-bold uppercase tracking-[0.06em] text-nrs-hero md:text-lg";
 
   return (
-    <div className={`${bg} flex h-full min-h-0 flex-col overflow-hidden p-3 md:p-5`}>
-      <div className="mx-auto flex h-full w-full max-w-6xl min-h-0 flex-col">
+    <div className={`${bg} flex min-h-0 flex-col p-3 md:h-full md:overflow-hidden md:p-5`}>
+      <div className="mx-auto flex w-full max-w-6xl min-h-0 flex-col md:h-full">
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border border-stone-400/50 bg-white/85 px-3 py-2.5 md:px-4">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-nrs-accent md:text-[11px]">
               {eyebrow}
             </p>
@@ -49,7 +49,7 @@ export function DossierPageFrame({
             {backHref ? (
               <a
                 href={backHref}
-                className="cursor-pointer text-[10px] font-bold uppercase tracking-[0.14em] text-nrs-accent hover:underline md:text-[11px]"
+                className="cursor-pointer py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-nrs-accent hover:underline md:text-[11px]"
               >
                 ← {backLabel}
               </a>
@@ -57,7 +57,7 @@ export function DossierPageFrame({
           </div>
         </div>
 
-        <div className="mt-3 min-h-0 flex-1 overflow-y-auto">{children}</div>
+        <div className="mt-3 min-h-0 flex-1 md:overflow-y-auto">{children}</div>
       </div>
     </div>
   );

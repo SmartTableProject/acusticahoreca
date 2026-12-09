@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { PanelProdottoDetail } from "@/components/dossier/PanelProdottoDetail";
 import { getProduct, standardProducts } from "@/data/products";
 import { caseStudies } from "@/data/case-studies";
+import { productSeo } from "@/data/seo-copy";
 import { site } from "@/data/site";
+import { buildPageMetadata } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -17,10 +19,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = getProduct(slug);
   if (!product) return { title: "Prodotto" };
-  return {
-    title: product.name,
-    description: `${product.description} ${site.priceLabel}. ${site.partnerLabel}.`,
-  };
+
+  const seo = productSeo[slug];
+  const title = seo?.title ?? `${product.name} | SoundOff NRS`;
+  const description =
+    seo?.description ??
+    `${product.description} ${site.priceLabel}. ${site.partnerLabel}.`;
+
+  return buildPageMetadata({
+    title,
+    description,
+    path: `/prodotti/${slug}`,
+    ogImage: product.image,
+  });
 }
 
 /** Dettaglio prodotto = scheda dossier (tab Prodotti) */
@@ -39,5 +50,13 @@ export default async function ProductPage({ params }: Props) {
       image: c.image,
     }));
 
-  return <PanelProdottoDetail product={product} related={related} />;
+  const seo = productSeo[slug];
+
+  return (
+    <PanelProdottoDetail
+      product={product}
+      related={related}
+      seoH1={seo?.h1}
+    />
+  );
 }

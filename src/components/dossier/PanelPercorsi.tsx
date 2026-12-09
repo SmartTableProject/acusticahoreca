@@ -69,9 +69,9 @@ function Crosshair({ className = "" }: { className?: string }) {
 /** Scheda Percorsi — tre porte fotografiche, navigazione invitante */
 export function PanelPercorsi() {
   return (
-    <div className="nrs-paper flex h-full min-h-0 flex-col overflow-hidden p-3 md:p-5">
+    <div className="nrs-paper flex min-h-0 flex-col p-3 md:h-full md:overflow-hidden md:p-5">
       <SeoH1>{seoH1.percorsi}</SeoH1>
-      <div className="mx-auto flex h-full w-full max-w-6xl min-h-0 flex-col">
+      <div className="mx-auto flex w-full max-w-6xl min-h-0 flex-col md:h-full">
         {/* Intestazione dossier */}
         <div className="flex shrink-0 items-center justify-between gap-3 border border-stone-400/50 bg-white/80 px-3 py-2 md:px-4 md:py-2.5">
           <div className="min-w-0">

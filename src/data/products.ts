@@ -20,7 +20,11 @@ export type Product = {
 };
 
 export const priceDisclaimer =
-  "Fasce indicative sul solo materiale (ordine di grandezza). Non sono un listino né un preventivo: la quotazione reale dipende da pezzi, finitura, spedizione e tipo di posa.";
+  "Niente listino chiuso sul sito: ogni sala è diversa. Ti mandiamo 1–2 opzioni chiare (essenziale / completo) in 24–48 ore lavorative, senza impegno.";
+
+/** Copy breve sotto il riepilogo wizard — rassicura, non spaventa */
+export const preventivoReassure =
+  "Vedi prima i lavori simili, poi ricevi cifre precise sul tuo locale — non un range largo inventato online.";
 
 export const standardProducts: Product[] = [
   {
@@ -107,18 +111,20 @@ export const standardProducts: Product[] = [
     id: "isole",
     name: "Isole acustiche sospese",
     description:
-      "Pannelli flottanti a soffitto. Intervento estetico con impatto acustico immediato.",
+      "Isole acustiche sospese a soffitto per ristoranti: design e riduzione del riverbero senza chiudere la sala.",
     longDescription:
-      "Le isole sospese (sp. 80 mm, diametri Ø800 / 1000 / 1200) lavorano su entrambe le facce. Melammina base, RAL o poliestere+tessuto Pugi. Kit sospensione a parte.",
-    idealFor: "Soffitti alti, locali design, hotel e ristoranti di pregio",
+      "Le isole acustiche sospese (sp. 80 mm, diametri Ø800 / 1000 / 1200) sono pannelli flottanti a soffitto pensati per ristoranti, wine bar e sale HoReCa. Lavorano su entrambe le facce: abbassano il tempo di riverbero e restano un pezzo di arredo. Melammina base, RAL o poliestere+tessuto Pugi. Kit sospensione a parte. Ideali quando cerchi isole acustiche con impatto estetico immediato e posa pianificabile sugli orari del locale.",
+    idealFor:
+      "Soffitti alti, ristoranti design, hotel e locali dove i pannelli a soffitto “pieni” non bastano o non piacciono",
     benefits: [
-      "Assorbimento bilaterale",
-      "Tre diametri standard",
-      "Finitura nuda, RAL o tessuto",
+      "Assorbimento bilaterale (isole acustiche sospese vere)",
+      "Tre diametri standard per layout sala",
+      "Finitura nuda, RAL o tessuto coordinato al locale",
       "Posa con partner o chiavi in mano a Roma",
     ],
     priceFrom: "Preventivo online · 24–48h",
-    priceHint: "Il prezzo dipende da diametro, finitura e punti di sospensione.",
+    priceHint:
+      "La quotazione dipende da diametro, finitura e punti di sospensione — ti diamo 1–2 opzioni chiare.",
     priceBand: retailBands.isole.label,
     priceBandNote: retailBands.isole.note,
     install: "partner",
@@ -143,53 +149,70 @@ export function getProduct(id: string) {
   return standardProducts.find((p) => p.id === id);
 }
 
-/** Stima grezza per il wizard — solo ordine di grandezza (fasce vendita, non netti) */
+export type WizardBand = {
+  /** Testo cliente: niente totali € spaventosi */
+  label: string;
+  note: string;
+  /** Livello intervento stimato (per noi e per il messaggio) */
+  tier: "essenziale" | "completo" | "design";
+  tierLabel: string;
+  /** Riga breve per email/WhatsApp interni */
+  summaryLine: string;
+};
+
+/**
+ * Stima qualitativa per il wizard.
+ * NON mostra più totali €€–€€€€ al cliente (facevano scappare i lead).
+ * La cifra vera arriva nel preventivo personalizzato.
+ */
 export function estimateWizardBand(opts: {
   mq: number;
   superfici: string[];
-}): { label: string; note: string } {
+}): WizardBand {
   const { mq, superfici } = opts;
   if (!mq || mq < 1) {
     return {
-      label: "Indica i mq per un ordine di grandezza",
+      label: "Indica i mq della sala: prepariamo opzioni su misura",
       note: priceDisclaimer,
+      tier: "essenziale",
+      tierLabel: "Da definire",
+      summaryLine: "Mq non indicati — quotazione dopo i dati.",
     };
   }
 
   const hasIsole = superfici.includes("isole");
   const hasParete = superfici.includes("parete");
   const hasSoffitto = superfici.includes("soffitto");
+  const nSup = [hasSoffitto, hasParete, hasIsole].filter(Boolean).length;
 
-  let low = 0;
-  let high = 0;
-  if (hasSoffitto) {
-    low += mq * retailBands.basfon.eurPerMqLow;
-    high += mq * retailBands.basfon.eurPerMqHigh;
-  }
-  if (hasParete) {
-    const wallMq = Math.max(8, Math.round(mq * 0.35));
-    low += wallMq * retailBands.hexagonKit.eurPerMqLow;
-    high += wallMq * retailBands.hexagonKit.eurPerMqHigh;
-  }
-  if (hasIsole) {
-    const n = Math.max(4, Math.round(mq / 12));
-    low += n * retailBands.isole.eurPerIslandLow;
-    high += n * retailBands.isole.eurPerIslandHigh;
-  }
-  if (!hasSoffitto && !hasParete && !hasIsole) {
-    low = mq * 70;
-    high = mq * 150;
-  }
+  // Complessità grezza: mq + quante superfici + isole (più “design”)
+  let score = mq / 40 + nSup;
+  if (hasIsole) score += 1.2;
+  if (mq >= 120) score += 0.8;
 
-  const fmt = (n: number) =>
-    new Intl.NumberFormat("it-IT", {
-      style: "currency",
-      currency: "EUR",
-      maximumFractionDigits: 0,
-    }).format(n);
+  let tier: WizardBand["tier"] = "essenziale";
+  if (score >= 5.5 || (hasIsole && mq >= 80)) tier = "design";
+  else if (score >= 3.2 || nSup >= 2 || mq >= 70) tier = "completo";
+
+  const tierLabel =
+    tier === "essenziale"
+      ? "Opzione essenziale"
+      : tier === "completo"
+        ? "Opzione completa"
+        : "Opzione design / multi-superficie";
+
+  const focusParts: string[] = [];
+  if (hasSoffitto) focusParts.push("soffitto");
+  if (hasParete) focusParts.push("pareti");
+  if (hasIsole) focusParts.push("isole sospese");
+  const focus =
+    focusParts.length > 0 ? focusParts.join(" + ") : "da definire insieme";
 
   return {
-    label: `Ordine di grandezza orientativo: ${fmt(low)} – ${fmt(high)}`,
+    label: `Sala ~${mq} mq · focus ${focus} · ${tierLabel.toLowerCase()}`,
     note: priceDisclaimer,
+    tier,
+    tierLabel,
+    summaryLine: `Profilo stimato: ${tierLabel} (sala ~${mq} mq, ${focus}). Cliente NON ha visto un range € totale sul sito — quotare con 1–2 opzioni chiare.`,
   };
 }

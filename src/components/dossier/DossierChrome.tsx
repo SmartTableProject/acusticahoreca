@@ -46,14 +46,14 @@ export function DossierChrome({
   }, []);
 
   return (
-    <div className="nrs-dossier flex h-dvh flex-col overflow-hidden bg-white text-nrs-hero">
+    <div className="nrs-dossier flex h-dvh max-w-[100vw] flex-col overflow-hidden overflow-x-hidden bg-white text-nrs-hero">
       {/* === TOP BAR === */}
-      <header className="relative z-50 flex shrink-0 items-center justify-between gap-2 border-b border-stone-200 bg-white px-3 py-2.5 md:gap-3 md:px-5 md:py-3">
+      <header className="relative z-50 flex shrink-0 items-center justify-between gap-2 border-b border-stone-200 bg-white px-3 py-2 md:gap-3 md:px-5 md:py-3">
         <div className="min-w-0 shrink-0">
           <Logo compact />
         </div>
 
-        {/* Desktop: tab centrali */}
+        {/* Desktop only — mai su telefono */}
         <nav
           className="hidden flex-1 items-center justify-center gap-x-5 lg:gap-x-7 md:flex"
           aria-label="Schede del sito"

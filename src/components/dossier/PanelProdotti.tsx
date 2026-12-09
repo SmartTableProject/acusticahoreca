@@ -9,20 +9,21 @@ import { site } from "@/data/site";
 /** Scheda 3 — catalogo con link reali */
 export function PanelProdotti() {
   return (
-    <div className="nrs-concrete-bg flex h-full min-h-0 flex-col overflow-hidden p-4 md:p-6">
+    <div className="nrs-concrete-bg flex min-h-0 flex-col p-3 md:h-full md:overflow-hidden md:p-6">
       <SeoH1>{seoH1.prodotti}</SeoH1>
-      <div className="mx-auto flex h-full w-full max-w-6xl min-h-0 flex-col">
+      <div className="mx-auto flex w-full max-w-6xl min-h-0 flex-col md:h-full">
         <div className="nrs-section-rule shrink-0">
           <h2 className="shrink-0 px-2 font-serif text-lg font-bold uppercase tracking-[0.18em] text-nrs-hero md:text-xl">
             Catalogo prodotti
           </h2>
         </div>
         <p className="mt-2 shrink-0 text-center text-sm text-stone-600">
-          Linee SoundOff per locali pubblici · preventivo entro{" "}
-          {site.responseTime} · fasce indicative, mai listino finto
+          Pannelli fonoassorbenti per ristoranti e locali pubblici · Hexagon,
+          Basfon, Wave, isole acustiche sospese · preventivo entro{" "}
+          {site.responseTime}
         </p>
 
-        <div className="mt-4 grid min-h-0 flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 md:min-h-0 md:flex-1 lg:grid-cols-4">
           {standardProducts.map((product) => {
             const href = `/prodotti/${product.id}`;
             return (
@@ -31,13 +32,13 @@ export function PanelProdotti() {
                 href={href}
                 className="group relative z-10 flex min-h-0 cursor-pointer flex-col overflow-hidden border border-stone-300 bg-white transition hover:border-nrs-accent"
               >
-                <div className="pointer-events-none relative min-h-[110px] flex-[1.1] bg-stone-50">
+                <div className="pointer-events-none relative min-h-[160px] flex-[1.1] bg-stone-50 sm:min-h-[110px]">
                   <Image
                     src={product.image}
                     alt={product.name}
                     fill
                     className="object-contain p-2 transition duration-500 group-hover:scale-105"
-                    sizes="(max-width: 768px) 50vw, 25vw"
+                    sizes="(max-width: 768px) 100vw, 25vw"
                   />
                   {product.badge ? (
                     <span className="absolute left-2 top-2 bg-nrs-accent px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">

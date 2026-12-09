@@ -1,11 +1,12 @@
 import { portfolioStats } from "@/data/portfolio";
 import { retailBands } from "@/data/listino-pubblico";
-import { reviews } from "@/data/reviews";
 import { site } from "@/data/site";
 
 /**
- * Schema.org @graph — senza aggregateRating inventato (policy Google).
- * Review solo dalle testimonianze già pubblicate sul sito.
+ * Schema.org @graph.
+ * Niente Review/AggregateRating inventati: Google li marca «non validi»
+ * (mancano reviewRating) e sporcano Search Console. Le testimonianze
+ * restano solo in HTML (SocialProof), non nello structured data.
  */
 export function JsonLd() {
   const graph = {
@@ -46,15 +47,6 @@ export function JsonLd() {
           "Pannelli fonoassorbenti HoReCa",
           "SoundOff 2B Resine",
         ],
-        // Niente AggregateRating / stelle: solo note testuali dai locali documentati
-        review: reviews.map((r) => ({
-          "@type": "Review",
-          author: {
-            "@type": "Organization",
-            name: `${r.author} — ${r.role}`,
-          },
-          reviewBody: r.text,
-        })),
       },
       {
         "@type": "Product",

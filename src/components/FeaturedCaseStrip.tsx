@@ -64,13 +64,13 @@ export function FeaturedCaseStrip({
       </div>
 
       <div
-        className={`flex gap-2 overflow-x-auto pb-1 ${isCompact ? "" : "md:grid md:grid-cols-3 md:overflow-visible lg:grid-cols-6"}`}
+        className={`-mx-1 flex gap-2 overflow-x-auto px-1 pb-2 touch-pan-x snap-x snap-mandatory [scrollbar-width:thin] ${isCompact ? "" : "md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:snap-none lg:grid-cols-6"}`}
       >
         {items.map((cs) => (
           <a
             key={cs.id}
             href={caseStudyHref(cs)}
-            className="group relative w-[140px] shrink-0 overflow-hidden border border-stone-300 bg-stone-200 md:w-auto md:min-w-0"
+            className="group relative w-[72%] max-w-[220px] shrink-0 snap-start overflow-hidden border border-stone-300 bg-stone-200 sm:w-[140px] sm:max-w-none md:w-auto md:min-w-0"
           >
             <div className="relative aspect-[4/3]">
               <Image

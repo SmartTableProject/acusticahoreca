@@ -15,14 +15,36 @@ type Related = {
 type Props = {
   product: Product;
   related: Related[];
+  /** H1 SEO più ricco (query target) — se assente usa product.name */
+  seoH1?: string;
+};
+
+const productFaqs: Record<string, { q: string; a: string }[]> = {
+  isole: [
+    {
+      q: "Cosa sono le isole acustiche sospese?",
+      a: "Sono pannelli fonoassorbenti flottanti a soffitto. Riducono il riverbero in sala e restano un elemento di design, tipiche nei ristoranti con soffitto alto.",
+    },
+    {
+      q: "Le isole acustiche bastano da sole in un ristorante?",
+      a: "Dipende da mq, altezza e superfici dure. Spesso le combiniamo con pannelli a soffitto o Hexagon a parete. Nel preventivo ti diciamo se bastano o serve un mix.",
+    },
+    {
+      q: "Si possono montare senza chiudere il locale?",
+      a: "Sì: la posa si pianifica su orari di chiusura o turni morti, soprattutto su interventi chiavi in mano a Roma.",
+    },
+  ],
 };
 
 /** Scheda prodotto = pannello dossier (non landing classica) */
-export function PanelProdottoDetail({ product, related }: Props) {
+export function PanelProdottoDetail({ product, related, seoH1 }: Props) {
+  const title = seoH1 ?? product.name;
+  const faqs = productFaqs[product.id] ?? [];
+
   return (
     <DossierPageFrame
       eyebrow="Scheda prodotto · Catalogo"
-      title={product.name}
+      title={title}
       backHref="/prodotti"
       backLabel="Catalogo"
       rightSlot={
@@ -58,10 +80,6 @@ export function PanelProdottoDetail({ product, related }: Props) {
             <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-nrs-accent">
               {product.priceFrom}
             </p>
-            <p className="mt-1 text-base font-bold text-nrs-hero">
-              {product.priceBand}
-            </p>
-            <p className="mt-1 text-xs text-stone-500">{product.priceBandNote}</p>
             <p className="mt-1 text-xs text-stone-500">{product.priceHint}</p>
           </div>
 
@@ -86,6 +104,12 @@ export function PanelProdottoDetail({ product, related }: Props) {
               className="cursor-pointer border border-nrs-hero px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-nrs-hero hover:border-nrs-accent hover:text-nrs-accent"
             >
               Richiedi preventivo
+            </a>
+            <a
+              href="/acustica-ristorante-roma"
+              className="cursor-pointer border border-stone-300 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-nrs-hero hover:border-nrs-accent"
+            >
+              Acustica Roma
             </a>
             <a
               href={site.whatsappUrl}
@@ -113,7 +137,7 @@ export function PanelProdottoDetail({ product, related }: Props) {
                 <div className="relative h-16 w-20 shrink-0 overflow-hidden bg-stone-100">
                   <Image
                     src={cs.image}
-                    alt={cs.locale}
+                    alt={`Caso studio ${cs.locale} — ${product.name}`}
                     fill
                     className="object-cover"
                     sizes="80px"
@@ -130,6 +154,36 @@ export function PanelProdottoDetail({ product, related }: Props) {
               </div>
             ))}
           </div>
+        </div>
+      ) : null}
+
+      {faqs.length > 0 ? (
+        <div className="mt-3 border border-stone-400/45 bg-white/90 p-4 md:p-5">
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-nrs-accent">
+            FAQ {product.name}
+          </p>
+          <dl className="mt-3 space-y-3">
+            {faqs.map((f) => (
+              <div key={f.q}>
+                <dt className="text-sm font-semibold text-nrs-hero">{f.q}</dt>
+                <dd className="mt-1 text-sm text-stone-600">{f.a}</dd>
+              </div>
+            ))}
+          </dl>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "FAQPage",
+                mainEntity: faqs.map((f) => ({
+                  "@type": "Question",
+                  name: f.q,
+                  acceptedAnswer: { "@type": "Answer", text: f.a },
+                })),
+              }),
+            }}
+          />
         </div>
       ) : null}
     </DossierPageFrame>

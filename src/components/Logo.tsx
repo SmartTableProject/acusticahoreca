@@ -14,11 +14,10 @@ export const LOGO_SRC_DARK = "/brand/nrs-logo-v2-dark.png";
 
 /**
  * Logo ufficiale NRS Acustica HoReCa — sfondo sempre trasparente.
- * Non modificare file o aspetto del logo.
+ * Non modificare file o aspetto del logo (solo scala responsive).
  */
 export function Logo({ variant = "light", compact = true }: Props) {
   const src = variant === "dark" ? LOGO_SRC_DARK : LOGO_SRC;
-  const w = compact ? 148 : 220;
 
   return (
     <a
@@ -29,11 +28,12 @@ export function Logo({ variant = "light", compact = true }: Props) {
       <Image
         src={src}
         alt="NRS Acustica HoReCa"
-        width={w}
-        height={Math.round(w * (178 / 344))}
-        className="pointer-events-none bg-transparent object-contain object-left"
-        style={{ width: compact ? 148 : 220, height: "auto" }}
-        sizes={compact ? "168px" : "220px"}
+        width={compact ? 148 : 220}
+        height={Math.round((compact ? 148 : 220) * (178 / 344))}
+        className={`pointer-events-none bg-transparent object-contain object-left ${
+          compact ? "h-auto w-[108px] sm:w-[128px] md:w-[148px]" : "h-auto w-[180px] md:w-[220px]"
+        }`}
+        sizes={compact ? "(max-width: 640px) 108px, (max-width: 768px) 128px, 148px" : "220px"}
         priority
       />
     </a>
