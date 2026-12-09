@@ -89,29 +89,43 @@ export function PreventivoWizard({ query }: { query: PreventivoQuery }) {
 
   return (
     <div className="border border-stone-400/50 bg-white">
-      <div className="border-b border-stone-200 px-4 py-4 md:px-6">
-        <ol className="flex flex-wrap items-center gap-1 text-[10px] font-bold uppercase tracking-[0.14em] text-stone-400">
-          {steps.map((label, i) => (
-            <li key={label} className="flex items-center">
-              <span
-                className={`px-2.5 py-1 ${
-                  i === step
-                    ? "bg-nrs-accent text-white"
-                    : i < step
-                      ? "text-nrs-hero"
-                      : "text-stone-400"
-                }`}
-              >
-                {i + 1}. {label}
-              </span>
-              {i < steps.length - 1 ? (
+      <div className="border-b border-stone-200 px-3 py-3 md:px-6 md:py-4">
+        {/* Mobile: 4 celle uguali; desktop: riga con tratteggio */}
+        <ol className="grid grid-cols-4 gap-1 text-[9px] font-bold uppercase tracking-[0.08em] text-stone-400 sm:flex sm:flex-wrap sm:items-center sm:gap-1 sm:text-[10px] sm:tracking-[0.14em]">
+          {steps.map((label, i) => {
+            const short =
+              label === "Superficie"
+                ? "Mq"
+                : label === "Dove intervenire"
+                  ? "Dove"
+                  : label;
+            return (
+              <li key={label} className="flex min-w-0 items-center sm:contents">
                 <span
-                  className="mx-1 hidden h-px w-5 bg-stone-300 sm:block"
-                  aria-hidden
-                />
-              ) : null}
-            </li>
-          ))}
+                  className={`block w-full truncate px-1.5 py-1.5 text-center sm:w-auto sm:px-2.5 sm:py-1 sm:text-left ${
+                    i === step
+                      ? "bg-nrs-accent text-white"
+                      : i < step
+                        ? "bg-stone-100 text-nrs-hero sm:bg-transparent"
+                        : "bg-stone-50 text-stone-400 sm:bg-transparent"
+                  }`}
+                >
+                  <span className="sm:hidden">
+                    {i + 1}. {short}
+                  </span>
+                  <span className="hidden sm:inline">
+                    {i + 1}. {label}
+                  </span>
+                </span>
+                {i < steps.length - 1 ? (
+                  <span
+                    className="mx-1 hidden h-px w-5 bg-stone-300 sm:inline-block"
+                    aria-hidden
+                  />
+                ) : null}
+              </li>
+            );
+          })}
         </ol>
       </div>
 

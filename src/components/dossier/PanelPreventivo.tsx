@@ -81,20 +81,20 @@ export function PanelPreventivo({ query = {} }: Props) {
           <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-nrs-accent">
             Preventivo · {site.responseTime}
           </p>
-          <h2 className="mt-1 font-serif text-2xl font-bold uppercase tracking-[0.02em] text-nrs-hero md:text-3xl">
+          <h2 className="mt-1 font-serif text-xl font-bold uppercase leading-snug tracking-[0.02em] text-nrs-hero sm:text-2xl md:text-3xl">
             Richiedi il tuo preventivo
           </h2>
-          <p className="mt-2 max-w-2xl text-sm text-stone-600">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-stone-600">
             Quattro passi, oppure WhatsApp se preferisci parlare subito.{" "}
             {preventivoReassure}
           </p>
           <p className="mt-1 text-xs text-stone-500">{priceDisclaimer}</p>
 
-          {/* Bypass immediato — niente scroll obbligatorio */}
-          <div className="mt-4 flex flex-wrap gap-2 border border-stone-200 bg-stone-50 p-3">
+          {/* Bypass immediato — su telefono bottoni a tutta larghezza */}
+          <div className="mt-4 grid grid-cols-1 gap-2 border border-stone-200 bg-stone-50 p-3 sm:grid-cols-2">
             <a
               href="#wizard"
-              className="inline-flex cursor-pointer items-center bg-nrs-accent px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white hover:bg-nrs-accent-hover"
+              className="inline-flex cursor-pointer items-center justify-center bg-nrs-accent px-4 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-white hover:bg-nrs-accent-hover sm:col-span-2 sm:py-2.5"
             >
               Parti dal form guidato ↓
             </a>
@@ -102,13 +102,13 @@ export function PanelPreventivo({ query = {} }: Props) {
               href={waHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex cursor-pointer items-center bg-[#25D366] px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white hover:brightness-95"
+              className="inline-flex cursor-pointer items-center justify-center bg-[#25D366] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-white hover:brightness-95 sm:py-2.5"
             >
               Scrivi su WhatsApp
             </a>
             <a
               href="#calcolatore"
-              className="inline-flex cursor-pointer items-center border border-stone-300 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-stone-600 hover:border-nrs-accent hover:text-nrs-accent"
+              className="inline-flex cursor-pointer items-center justify-center border border-stone-300 px-4 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-stone-600 hover:border-nrs-accent hover:text-nrs-accent sm:py-2.5"
             >
               Solo stima mq
             </a>
