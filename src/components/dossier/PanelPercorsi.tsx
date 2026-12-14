@@ -72,22 +72,28 @@ export function PanelPercorsi() {
     <div className="nrs-paper flex min-h-0 flex-col p-3 md:h-full md:overflow-hidden md:p-5">
       <SeoH1>{seoH1.percorsi}</SeoH1>
       <div className="mx-auto flex w-full max-w-6xl min-h-0 flex-col md:h-full">
-        {/* Intestazione dossier */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border border-stone-400/50 bg-white/80 px-3 py-2 md:px-4 md:py-2.5">
-          <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-nrs-accent md:text-[11px]">
-              Come arriviamo al risultato
-            </p>
-            <p className="mt-0.5 truncate text-[11px] font-bold uppercase tracking-[0.18em] text-nrs-hero md:text-[12px]">
-              Tre porte · Tre percorsi
-            </p>
+        {/* Intestazione — scelta chiara */}
+        <div className="flex shrink-0 flex-col gap-2 border border-stone-400/50 bg-white/80 px-3 py-3 md:px-4 md:py-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-nrs-accent md:text-[11px]">
+                Come lavoriamo
+              </p>
+              <p className="mt-0.5 text-[13px] font-bold uppercase tracking-[0.12em] text-nrs-hero md:text-[14px]">
+                Scegli un percorso
+              </p>
+            </div>
+            <div className="hidden items-center gap-4 sm:flex">
+              <span className="text-[10px] uppercase tracking-[0.16em] text-stone-500">
+                Tre vie, stesso risultato
+              </span>
+              <Crosshair />
+            </div>
           </div>
-          <div className="hidden items-center gap-4 sm:flex">
-            <span className="text-[10px] uppercase tracking-[0.16em] text-stone-500">
-              Scegli la tua via
-            </span>
-            <Crosshair />
-          </div>
+          <p className="text-sm leading-relaxed text-stone-600">
+            Online se vuoi velocità · Remoto con foto · Roma con sopralluogo.
+            Tocca la porta e vai dritto all&apos;azione.
+          </p>
         </div>
 
         {/* Porte */}

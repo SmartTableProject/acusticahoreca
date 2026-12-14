@@ -43,19 +43,28 @@ export function resolveActiveTab(pathname: string): DossierTabId {
   }
   if (pathname.startsWith("/prodotti")) return "prodotti";
   if (pathname.startsWith("/preventivo")) return "preventivo";
-  if (pathname.startsWith("/portfolio") || pathname.startsWith("/acustica-ristorante-roma")) {
+  if (pathname.startsWith("/portfolio")) {
     return "realizzazioni";
+  }
+  // Landing SEO Roma → scheda Percorsi (è un ingresso commerciale)
+  if (pathname.startsWith("/acustica-ristorante-roma")) {
+    return "percorsi";
   }
   // blog, chi-siamo, privacy… → nessuna dominante: restano su Realizzazioni come base
   return "realizzazioni";
 }
 
 /**
- * Tutto il sito: chrome fisso a schede.
- * Lo scroll avviene SOLO dentro la scheda (DossierPageFrame / pannelli).
+ * Solo le 4 schede principali restano “bloccate” (viewport fisso).
+ * Landing lunghe (percorsi dettaglio, Roma, portfolio, blog…) scrollano libere.
  */
-export function isLockedDossierPath(_pathname: string): boolean {
-  return true;
+export function isLockedDossierPath(pathname: string): boolean {
+  return (
+    pathname === "/" ||
+    pathname === "/percorsi" ||
+    pathname === "/prodotti" ||
+    pathname === "/preventivo"
+  );
 }
 
 /** Apri scheda con reload completo */

@@ -13,7 +13,8 @@ export const metadata = buildPageMetadata({
 export default function ProgettoRemotoPage() {
   return (
     <PathLanding
-      eyebrow="Percorso 02 · Da remoto"
+      pathId="remoto"
+      eyebrow="Percorso remoto · Tutta Italia"
       title="Progetto a distanza"
       seoTitle={seoH1.progettoRemoto}
       lead="Ci mandi foto e planimetria: un tecnico valuta mq, soffitto e layout. Ti indichiamo prodotti e quantità senza venire in sede."
@@ -40,6 +41,7 @@ export default function ProgettoRemotoPage() {
       primaryHref="/contatti?tipo=consulenza-remota"
       primaryLabel="Inizia il progetto"
       whatsappLabel="WhatsApp con foto"
+      whatsappPrefill="Salve, vorrei un progetto acustico a distanza: posso inviare foto e planimetria."
     />
   );
 }

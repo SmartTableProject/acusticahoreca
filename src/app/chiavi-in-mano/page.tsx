@@ -13,7 +13,8 @@ export const metadata = buildPageMetadata({
 export default function ChiaviInManoPage() {
   return (
     <PathLanding
-      eyebrow="Percorso 03 · Consigliato"
+      pathId="chiavi"
+      eyebrow="Percorso Roma · Consigliato"
       title="Chiavi in mano Roma"
       seoTitle={seoH1.chiaviInMano}
       lead={`Installazione completa in ${site.surveyArea}: veniamo in sede, progettiamo, posiamo e collaudiamo. Un solo interlocutore fino al locale silenzioso.`}
@@ -40,6 +41,7 @@ export default function ChiaviInManoPage() {
       primaryHref="/contatti?tipo=sopralluogo-roma"
       primaryLabel="Richiedi sopralluogo"
       whatsappLabel="WhatsApp Roma"
+      whatsappPrefill="Salve, vorrei un sopralluogo per la correzione acustica del mio locale a Roma."
     />
   );
 }

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { AcousticCalculator } from "@/components/AcousticCalculator";
 import { FeaturedCaseStrip } from "@/components/FeaturedCaseStrip";
+import { PathSwitcher } from "@/components/dossier/PathSwitcher";
 import {
   PreventivoWizard,
   type PreventivoQuery,
@@ -77,9 +78,12 @@ export function PanelPreventivo({ query = {} }: Props) {
         </aside>
 
         <div className="min-h-0 overflow-y-auto bg-white p-4 md:p-6">
+          <div className="mb-4">
+            <PathSwitcher active="preventivo" />
+          </div>
           <SeoH1>{seoH1.preventivo}</SeoH1>
           <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-nrs-accent">
-            Preventivo · {site.responseTime}
+            Percorso online · {site.responseTime}
           </p>
           <h2 className="mt-1 font-serif text-xl font-bold uppercase leading-snug tracking-[0.02em] text-nrs-hero sm:text-2xl md:text-3xl">
             Richiedi il tuo preventivo
