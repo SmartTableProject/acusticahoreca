@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { site } from "@/data/site";
+import { whatsappHref } from "@/lib/whatsapp";
 
 type PageBandProps = {
   title: string;
@@ -68,7 +68,7 @@ export function PageBand({
           </Link>
           {showWhatsapp && (
             <a
-              href={site.whatsappUrl}
+              href={whatsappHref()}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 border border-stone-300 px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-stone-600 transition hover:border-nrs-accent hover:text-nrs-accent"

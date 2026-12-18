@@ -1,7 +1,9 @@
 import { ContactForm } from "@/components/ContactForm";
+import { FeaturedCaseStrip } from "@/components/FeaturedCaseStrip";
 import { DossierPageFrame } from "@/components/dossier/DossierPageFrame";
 import { site } from "@/data/site";
 import { buildPageMetadata } from "@/lib/seo";
+import { whatsappHref } from "@/lib/whatsapp";
 
 export const metadata = buildPageMetadata({
   title: "Contatti Acustica HoReCa Roma",
@@ -52,6 +54,15 @@ export default async function ContattiPage({ searchParams }: Props) {
         {site.piva}.
       </p>
 
+      {/* Rete di sicurezza: chi arriva da link vecchi vede subito i lavori */}
+      <div className="mb-5">
+        <FeaturedCaseStrip
+          variant="roomy"
+          limit={6}
+          title="Lavori reali — poi raccontaci il locale"
+        />
+      </div>
+
       {/* CTA primaria per chi non vuole compilare moduli */}
       <div className="mb-4 flex flex-col gap-3 border border-[#25D366]/35 bg-[#25D366]/8 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -64,9 +75,7 @@ export default async function ContattiPage({ searchParams }: Props) {
         </div>
         <div className="flex flex-wrap gap-2">
           <a
-            href={`${site.whatsappUrl}?text=${encodeURIComponent(
-              "Salve, vorrei un preventivo per la correzione acustica del mio locale.",
-            )}`}
+            href={whatsappHref()}
             target="_blank"
             rel="noopener noreferrer"
             className="cursor-pointer bg-[#25D366] px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white hover:brightness-95"

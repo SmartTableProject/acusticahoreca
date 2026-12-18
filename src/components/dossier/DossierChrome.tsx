@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { dossierTabs, dossierTabUrl, type DossierTabId } from "@/lib/dossier";
 import { site } from "@/data/site";
+import { whatsappHref } from "@/lib/whatsapp";
 
 const moreLinks = [
   { href: "/contatti", label: "Contatti" },
@@ -109,7 +110,7 @@ export function DossierChrome({
                     </a>
                   ))}
                   <a
-                    href={site.whatsappUrl}
+                    href={whatsappHref()}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="block cursor-pointer px-4 py-3 text-[12px] font-bold uppercase tracking-[0.14em] text-nrs-accent md:py-2 md:text-[11px]"
@@ -129,7 +130,7 @@ export function DossierChrome({
             Contatti
           </a>
           <a
-            href={site.whatsappUrl}
+            href={whatsappHref()}
             target="_blank"
             rel="noopener noreferrer"
             className="hidden cursor-pointer px-2 text-[10px] font-bold uppercase tracking-[0.12em] text-[#128C7E] hover:underline sm:inline-flex sm:text-[11px]"

@@ -41,7 +41,7 @@ export default function ChiaviInManoPage() {
       primaryHref="/contatti?tipo=sopralluogo-roma"
       primaryLabel="Richiedi sopralluogo"
       whatsappLabel="WhatsApp Roma"
-      whatsappPrefill="Salve, vorrei un sopralluogo per la correzione acustica del mio locale a Roma."
+      whatsappPrefill={`Salve, vorrei un sopralluogo per la correzione acustica del mio locale a Roma.\n\nZona / quartiere: \n\nSe vi è comodo, vi mando foto o un breve video della sala così valutate meglio il sopralluogo.`}
     />
   );
 }

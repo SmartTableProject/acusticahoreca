@@ -4,6 +4,7 @@ import { DossierPageFrame } from "@/components/dossier/DossierPageFrame";
 import type { Product } from "@/data/products";
 import { installLabels } from "@/data/products";
 import { site } from "@/data/site";
+import { whatsappHref } from "@/lib/whatsapp";
 
 type Related = {
   id: string;
@@ -112,7 +113,9 @@ export function PanelProdottoDetail({ product, related, seoH1 }: Props) {
               Acustica Roma
             </a>
             <a
-              href={site.whatsappUrl}
+              href={whatsappHref({
+                extra: `Mi interessa il prodotto: ${product.name}.`,
+              })}
               target="_blank"
               rel="noopener noreferrer"
               className="cursor-pointer border border-stone-300 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-nrs-hero hover:border-nrs-accent"

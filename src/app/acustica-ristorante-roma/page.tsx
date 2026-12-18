@@ -8,6 +8,7 @@ import { romaZones } from "@/data/roma-zones";
 import { seoH1, seoMeta } from "@/data/seo-copy";
 import { site } from "@/data/site";
 import { buildPageMetadata } from "@/lib/seo";
+import { whatsappHref } from "@/lib/whatsapp";
 
 export const metadata = buildPageMetadata({
   title: seoMeta.acusticaRoma.title,
@@ -46,9 +47,10 @@ function projectName(id: string) {
   return portfolioProjects.find((p) => p.id === id)?.name ?? id;
 }
 
-const waHref = `${site.whatsappUrl}?text=${encodeURIComponent(
-  "Salve, cerco correzione acustica per il mio ristorante a Roma.",
-)}`;
+const waHref = whatsappHref({
+  extra:
+    "Cerco correzione acustica per il mio ristorante a Roma.",
+});
 
 /**
  * Landing SEO Roma — scansionabile:

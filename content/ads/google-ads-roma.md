@@ -34,11 +34,14 @@ Non spendere finché tracking e conversione non sono verificati (vedi checklist 
 
 ## URL finale (con UTM)
 
+**Porta d’ingresso = home** (collage Realizzazioni). Non usare Contatti, Preventivo o la landing SEO come URL finale Ads.
+
 ```
-https://www.acusticahoreca.it/acustica-ristorante-roma?utm_source=google&utm_medium=cpc&utm_campaign=roma_search
+https://www.acusticahoreca.it/?utm_source=google&utm_medium=cpc&utm_campaign=roma_search
 ```
 
-Percorso percorso utente: Landing Roma → **Preventivo** o WhatsApp → form → `/contatti/grazie`.
+Percorso utente: Home (lavori) → **Preventivo** o WhatsApp → form → `/contatti/grazie`.  
+La pagina `/acustica-ristorante-roma` resta per SEO organico, non come destinazione Ads.
 
 ---
 
@@ -196,7 +199,7 @@ Due caption per Instagram/Facebook (max 5 hashtag IG):
 **Post 1**  
 Se al tavolo alzano la voce, non è atmosfera: è riverbero.  
 A Roma facciamo sopralluogo. Online, preventivo in 24–48h.  
-→ acusticahoreca.it/acustica-ristorante-roma  
+→ acusticahoreca.it/  
 
 #acustica #ristorantiRoma #HoReCa #Roma #SoundOff
 

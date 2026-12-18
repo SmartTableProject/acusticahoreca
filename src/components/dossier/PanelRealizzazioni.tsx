@@ -6,6 +6,7 @@ import { homeCollage, type CollageTile } from "@/data/home-collage";
 import { portfolioStats } from "@/data/portfolio";
 import { seoH1 } from "@/data/seo-copy";
 import { site } from "@/data/site";
+import { whatsappHref } from "@/lib/whatsapp";
 
 /** Tile collage → scheda caso studio */
 const CASE_HREF: Record<string, string> = {
@@ -114,9 +115,7 @@ export function PanelRealizzazioni() {
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <a
-            href={`${site.whatsappUrl}?text=${encodeURIComponent(
-              "Salve, vorrei un preventivo per la correzione acustica del mio locale.",
-            )}`}
+            href={whatsappHref()}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex cursor-pointer items-center justify-center gap-2 bg-[#25D366] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.16em] text-white transition hover:brightness-95 md:py-2.5"

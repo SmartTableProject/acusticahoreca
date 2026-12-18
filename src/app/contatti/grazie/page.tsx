@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DossierPageFrame } from "@/components/dossier/DossierPageFrame";
 import { GrazieConversionTracker } from "@/components/GrazieConversionTracker";
 import { site } from "@/data/site";
+import { whatsappHref } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
   title: "Richiesta inviata",
@@ -23,11 +24,16 @@ export default function ContattiGraziePage() {
         <p className="text-base leading-relaxed text-stone-600">
           Abbiamo ricevuto i tuoi dati. Di solito rispondiamo entro{" "}
           <strong className="text-nrs-hero">{site.responseTime}</strong>. Se
-          serve urgenza, scrivici su WhatsApp.
+          non le hai già caricate, puoi mandarci su WhatsApp{" "}
+          <strong className="text-nrs-hero">foto o un breve video della sala</strong>
+          {" "}— così la stima è più precisa.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a
-            href={site.whatsappUrl}
+            href={whatsappHref({
+              extra:
+                "Ho inviato la richiesta dal sito. Vi mando foto o un breve video della sala.",
+            })}
             target="_blank"
             rel="noopener noreferrer"
             className="cursor-pointer bg-nrs-accent px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white hover:bg-nrs-accent-hover"

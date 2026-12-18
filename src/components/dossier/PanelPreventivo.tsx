@@ -10,6 +10,7 @@ import { SeoH1 } from "@/components/SeoH1";
 import { priceDisclaimer, preventivoReassure } from "@/data/products";
 import { seoH1 } from "@/data/seo-copy";
 import { site } from "@/data/site";
+import { whatsappHref } from "@/lib/whatsapp";
 
 const checklist = [
   "Locale più silenzioso e confortevole",
@@ -27,9 +28,7 @@ type Props = {
  * Ordine pensato per il gestore che vuole scrivere subito, non “giocare” con la stima.
  */
 export function PanelPreventivo({ query = {} }: Props) {
-  const waHref = `${site.whatsappUrl}?text=${encodeURIComponent(
-    "Salve, vorrei un preventivo per la correzione acustica del mio locale.",
-  )}`;
+  const waHref = whatsappHref();
 
   return (
     <div className="nrs-paper flex min-h-0 md:h-full md:overflow-hidden">

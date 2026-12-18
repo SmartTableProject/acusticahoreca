@@ -62,9 +62,9 @@ export function formatContattiPlain(payload: ContattiPayload) {
     "",
     "---",
     `Nome: ${payload.nome}`,
+    `Dove si trova: ${payload.citta || "—"}`,
     `Email: ${payload.email}`,
     `Telefono: ${payload.telefono || "—"}`,
-    `Città: ${payload.citta || "—"}`,
     `Tipo richiesta: ${label(TIPO_LABELS, payload.tipoRichiesta)}`,
     `Tipo locale: ${label(LOCALE_LABELS, payload.locale)}`,
   ];
@@ -98,9 +98,9 @@ export function formatContattiPlain(payload: ContattiPayload) {
 export function formatContattiHtml(payload: ContattiPayload) {
   const rows = [
     ["Nome", payload.nome],
+    ["Dove si trova", payload.citta || "—"],
     ["Email", payload.email],
     ["Telefono", payload.telefono || "—"],
-    ["Città", payload.citta || "—"],
     ["Tipo richiesta", label(TIPO_LABELS, payload.tipoRichiesta)],
     ["Tipo locale", label(LOCALE_LABELS, payload.locale)],
   ];
@@ -147,7 +147,8 @@ function autoReplyHtml(nome: string) {
     <div style="font-family:system-ui,sans-serif;max-width:560px;color:#292524">
       <p>Ciao ${escapeHtml(nome.split(" ")[0])},</p>
       <p>abbiamo ricevuto la tua richiesta. ${site.name} ti risponde entro <strong>${site.responseTime}</strong>.</p>
-      <p>Se serve urgenza puoi scriverci su WhatsApp: <a href="${site.whatsappUrl}" style="color:#c2410c">${site.phone}</a>.</p>
+      <p>Se non le hai già caricate, puoi mandarci su WhatsApp <strong>foto o un breve video della sala</strong>: così la stima è più precisa. Scrivici pure anche la zona esatta del locale.</p>
+      <p>WhatsApp: <a href="${site.whatsappUrl}" style="color:#c2410c">${site.phone}</a>.</p>
       <p style="margin-top:24px;font-size:13px;color:#78716c">${site.clientSubline}</p>
       <p style="font-size:13px;color:#78716c">${site.partnerLabel}</p>
     </div>
@@ -188,8 +189,9 @@ export async function sendContattiEmails(payload: ContattiPayload) {
   const teamSet = new Set(inboxes.map((e) => e.toLowerCase()));
 
   const resend = new Resend(apiKey);
-  const snippet = payload.messaggio.replace(/\s+/g, " ").trim().slice(0, 60);
-  const subject = `[Sito] ${payload.nome}: ${snippet}${payload.messaggio.length > 60 ? "…" : ""}`;
+  const snippet = payload.messaggio.replace(/\s+/g, " ").trim().slice(0, 50);
+  const dove = payload.citta?.trim() || "zona n/d";
+  const subject = `[Sito] ${payload.nome} · ${dove}: ${snippet}${payload.messaggio.length > 50 ? "…" : ""}`;
 
   const results = await Promise.all(
     inboxes.map((to) =>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { navLinks, servicePillars, site } from "@/data/site";
 import { socialLinks } from "@/data/social";
+import { whatsappHref } from "@/lib/whatsapp";
 
 export function Footer() {
   return (
@@ -82,7 +83,7 @@ export function Footer() {
             </li>
             <li>
               <a
-                href={site.whatsappUrl}
+                href={whatsappHref()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-nrs-accent"

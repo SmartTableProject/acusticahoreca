@@ -94,7 +94,16 @@ export function AcousticCalculator({ compact = false }: Props) {
       .filter(([, v]) => v)
       .map(([k, v]) => `${k}=${v}`)
       .join(" ");
-    const text = `Salve, ho usato il calcolatore su acusticahoreca.it: sala di ${mq}mq, soffitto ${altezzaCfg.wa}, superfici ${critCfg.wa} (stima ${result.rangeMinMq}-${result.rangeMaxMq}mq fonoassorbenti). Vorrei un preventivo.${utmTail ? ` [${utmTail}]` : ""}`;
+    const text = [
+      `Salve, ho usato il calcolatore su acusticahoreca.it: sala di ${mq} mq, soffitto ${altezzaCfg.wa}, superfici ${critCfg.wa} (stima ${result.rangeMinMq}-${result.rangeMaxMq} mq fonoassorbenti).`,
+      "",
+      "Dove si trova (città / zona): ",
+      "",
+      "Se vi è comodo, vi mando foto o un breve video della sala così potete farmi una stima più precisa.",
+      utmTail ? `[${utmTail}]` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
     return `${site.whatsappUrl}?text=${encodeURIComponent(text)}`;
   }
 

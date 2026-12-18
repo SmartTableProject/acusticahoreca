@@ -76,14 +76,30 @@ Visite e pagine viste nel pannello Vercel (senza aprire Google Analytics):
 | A | @ | `216.198.79.1` (verifica in dashboard Vercel) |
 | CNAME | www | valore `*.vercel-dns-*.com` mostrato da Vercel |
 
+## Porta d’ingresso = home
+
+Ogni link **esterno** che controlliamo (bio social, Google Ads, Google Business, firma email, QR, biglietto) deve puntare alla **home** `https://www.acusticahoreca.it/` (+ UTM se serve).  
+Dentro il sito restano Contatti, Preventivo e le landing SEO — non vanno usate come primo click da fuori.
+
+Helper in codice: `entryWithUtm({ source, medium, campaign })` in `src/data/site.ts`.
+
+### Checklist link esterni (da aggiornare a mano)
+
+- [ ] Bio Instagram → `https://www.acusticahoreca.it/`
+- [ ] Bio / info Facebook → stesso URL home
+- [ ] Sito web su Google Business Profile → home
+- [ ] URL finale campagna Google Ads → home + UTM (vedi `content/ads/google-ads-roma.md`)
+- [ ] Firma email / biglietto da visita / QR → home
+- [ ] Link in Buffer / post social → home (mai `/contatti` o `/preventivo` come primo link)
+
 ## Struttura
 
-- `/` — Homepage
+- `/` — Homepage (Realizzazioni) — **ingresso traffico freddo**
 - `/servizi` — Tre livelli servizio
 - `/prodotti` — Catalogo + schede
 - `/portfolio` — Galleria
 - `/preventivo` — Wizard preventivo
-- `/acustica-ristorante-roma` — Landing SEO / Ads Roma
+- `/acustica-ristorante-roma` — Landing SEO Roma (non URL finale Ads)
 - `/contatti` — Form · `/contatti/grazie` dopo invio
 - `/blog` — Guide
 - `/chi-siamo` — NRS

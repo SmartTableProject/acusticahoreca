@@ -97,6 +97,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Messaggio troppo breve" }, { status: 400 });
     }
 
+    if (!citta || citta.trim().length < 2) {
+      return NextResponse.json(
+        { error: "Indica dove si trova il locale (città / zona)" },
+        { status: 400 },
+      );
+    }
+
     const trimOpt = (v?: string) => {
       const t = v?.trim();
       return t ? t.slice(0, 200) : undefined;
@@ -106,7 +113,7 @@ export async function POST(request: Request) {
       nome: nome.trim(),
       email: email.trim(),
       telefono: telefono?.trim() || undefined,
-      citta: citta?.trim() || undefined,
+      citta: citta.trim(),
       tipoRichiesta: tipoRichiesta || undefined,
       locale: locale || undefined,
       prodotto: prodotto || undefined,

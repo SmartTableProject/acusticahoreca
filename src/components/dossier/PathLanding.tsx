@@ -6,6 +6,7 @@ import {
 } from "@/components/dossier/PathSwitcher";
 import { SeoH1 } from "@/components/SeoH1";
 import { site } from "@/data/site";
+import { WHATSAPP_PREFILL_DEFAULT, whatsappHref } from "@/lib/whatsapp";
 
 export type PathStep = {
   n: string;
@@ -47,9 +48,12 @@ export function PathLanding({
   primaryHref,
   primaryLabel,
   whatsappLabel = "WhatsApp",
-  whatsappPrefill = "Salve, vorrei un preventivo per la correzione acustica del mio locale.",
+  whatsappPrefill = WHATSAPP_PREFILL_DEFAULT,
 }: Props) {
-  const waHref = `${site.whatsappUrl}?text=${encodeURIComponent(whatsappPrefill)}`;
+  const waHref =
+    whatsappPrefill === WHATSAPP_PREFILL_DEFAULT
+      ? whatsappHref()
+      : `${site.whatsappUrl}?text=${encodeURIComponent(whatsappPrefill)}`;
 
   return (
     <div className="nrs-paper pb-24 md:pb-10">

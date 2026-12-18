@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { site } from "@/data/site";
 import { trackWhatsAppClick } from "@/lib/analytics";
 import { appendUtmToFormData } from "@/lib/utm";
+import { whatsappHref } from "@/lib/whatsapp";
 
 type FormState = "idle" | "loading" | "success" | "error";
 
@@ -118,18 +119,18 @@ export function ContactForm({
     defaultMessaggio ||
     (defaultProdotto ? `Mi interessa il prodotto: ${defaultProdotto}. ` : "");
 
-  const waHref = `${site.whatsappUrl}?text=${encodeURIComponent(
-    defaultMessaggio
-      ? `Salve, richiesta dal sito:\n${defaultMessaggio.slice(0, 400)}`
-      : "Salve, vorrei un preventivo per la correzione acustica del mio locale.",
-  )}`;
+  const waHref = whatsappHref({
+    extra: defaultMessaggio || undefined,
+    withUtm: true,
+  });
 
   return (
     <div className="space-y-5">
       {!hideWhatsAppStrip ? (
         <div className="flex flex-col gap-2 border border-[#25D366]/40 bg-[#25D366]/8 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-stone-700">
-            Preferisci parlare subito? Scrivici su WhatsApp — rispondiamo in{" "}
+            Preferisci parlare subito? Su WhatsApp ti chiediamo zona del locale e,
+            se ti è comodo, foto o un breve video — rispondiamo in{" "}
             {site.responseTime}.
           </p>
           <a
@@ -184,13 +185,14 @@ export function ContactForm({
           </div>
           <div>
             <label htmlFor="citta" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-nrs-grey">
-              Città / Provincia *
+              Dove si trova il locale *
             </label>
             <input
               id="citta"
               name="citta"
               required
-              placeholder="Es. Roma, Latina, Perugia..."
+              autoComplete="address-level2"
+              placeholder="Città e zona (es. Roma Trastevere, Latina…)"
               className={inputClass}
             />
           </div>
@@ -258,7 +260,7 @@ export function ContactForm({
         {showUpload ? (
           <div>
             <label htmlFor="foto" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-nrs-grey">
-              Foto sala (facoltativo, max {MAX_FILES})
+              Foto della sala (consigliate, max {MAX_FILES})
             </label>
             <input
               id="foto"
@@ -273,7 +275,8 @@ export function ContactForm({
               className="block w-full text-sm text-stone-600 file:mr-4 file:border-0 file:bg-nrs-hero file:px-4 file:py-2 file:text-xs file:font-bold file:uppercase file:text-white"
             />
             <p className="mt-1 text-xs text-stone-500">
-              JPG, PNG o WebP · max 4 MB · con le foto il preventivo è più preciso
+              JPG, PNG o WebP · max 4 MB. Con le foto la stima è più precisa. Per un video breve
+              usa WhatsApp dopo l’invio.
             </p>
             {files.length > 0 ? (
               <ul className="mt-2 space-y-1 text-xs text-stone-700">

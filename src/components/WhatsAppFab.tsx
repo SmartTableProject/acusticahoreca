@@ -1,7 +1,7 @@
 "use client";
 
-import { site } from "@/data/site";
 import { trackWhatsAppClick } from "@/lib/analytics";
+import { whatsappHref } from "@/lib/whatsapp";
 
 /**
  * Pulsante WhatsApp sempre visibile — etichetta chiara, non solo icona.
@@ -10,9 +10,7 @@ import { trackWhatsAppClick } from "@/lib/analytics";
 export function WhatsAppFab() {
   return (
     <a
-      href={`${site.whatsappUrl}?text=${encodeURIComponent(
-        "Salve, vorrei un preventivo per la correzione acustica del mio locale.",
-      )}`}
+      href={whatsappHref({ withUtm: true })}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Scrivici su WhatsApp per un preventivo"

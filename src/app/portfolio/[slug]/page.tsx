@@ -10,6 +10,7 @@ import {
 } from "@/data/portfolio-cases";
 import { site } from "@/data/site";
 import { buildPageMetadata } from "@/lib/seo";
+import { whatsappHref } from "@/lib/whatsapp";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -40,10 +41,9 @@ export default async function PortfolioCasePage({ params }: Props) {
   const c = getPortfolioCase(slug);
   if (!c) notFound();
 
-  const waText = encodeURIComponent(
-    `Ciao, ho visto il vostro lavoro da ${c.locale} e vorrei un preventivo per il mio locale`,
-  );
-  const waUrl = `${site.whatsappUrl}?text=${waText}`;
+  const waUrl = whatsappHref({
+    extra: `Ho visto il vostro lavoro da ${c.locale} e vorrei un preventivo per il mio locale.`,
+  });
   const preventivoUrl = `/preventivo?locale_riferimento=${encodeURIComponent(c.slug)}`;
 
   return (

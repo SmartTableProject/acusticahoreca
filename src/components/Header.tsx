@@ -7,6 +7,7 @@ import { Logo } from "@/components/Logo";
 import { dossierTabs, dossierTabUrl } from "@/lib/dossier";
 import { navLinks, site } from "@/data/site";
 import { goToPage } from "@/lib/navigate";
+import { whatsappHref } from "@/lib/whatsapp";
 
 /**
  * Header pagine secondarie (blog, chi siamo…).
@@ -65,7 +66,7 @@ export function Header() {
                 Casi studio
               </a>
               <a
-                href={site.whatsappUrl}
+                href={whatsappHref()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block cursor-pointer px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-nrs-accent"
@@ -121,7 +122,7 @@ export function Header() {
               </Link>
             ))}
             <a
-              href={site.whatsappUrl}
+              href={whatsappHref()}
               target="_blank"
               rel="noopener noreferrer"
               className="cursor-pointer text-[12px] font-bold uppercase tracking-[0.16em] text-nrs-accent"
