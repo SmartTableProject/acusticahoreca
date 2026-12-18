@@ -2,32 +2,43 @@ import { site } from "@/data/site";
 import { appendUtmToWhatsAppText } from "@/lib/utm";
 
 /**
- * Testo precompilato WhatsApp — chiede subito dove è il locale
- * e invita in modo cordiale a mandare foto o un breve video della sala.
- * Le righe vuote dopo i due punti sono da compilare sul telefono.
+ * Prefill WhatsApp — una sola riga logica (WA Web taglia tutto dopo il primo \n).
+ * Underscore = campi da compilare; invito cordiale a foto/video.
  */
-export const WHATSAPP_PREFILL_DEFAULT = [
-  "Salve, vorrei un preventivo per la correzione acustica del mio locale.",
-  "",
-  "Dove si trova (città / zona): ",
-  "Tipo di locale (ristorante, bar, hotel…): ",
-  "",
-  "Se vi è comodo, vi mando foto o un breve video della sala così potete farmi una stima più precisa.",
-].join("\n");
+export const WHATSAPP_PREFILL_DEFAULT =
+  "Salve, vorrei un preventivo per la correzione acustica del mio locale. " +
+  "Dove si trova (città / zona): ________ . " +
+  "Tipo di locale (ristorante, bar, hotel…): ________ . " +
+  "Se vi è comodo, vi mando foto o un breve video della sala così potete farmi una stima più precisa.";
 
 type BuildOpts = {
-  /** Testo aggiuntivo (es. prodotto o bozza preventivo) — anteposto al template */
+  /** Testo aggiuntivo (es. prodotto) — viene avvolto col template zona/foto */
   extra?: string;
+  /** Messaggio già completo (landing Roma/remoto) — solo flatten, senza doppio invito */
+  raw?: string;
   /** Se true, accoda UTM dalla sessione (solo in browser) */
   withUtm?: boolean;
 };
 
 /** Messaggio completo da mettere in ?text= */
 export function whatsappPrefill(opts: BuildOpts = {}): string {
+  const raw = opts.raw?.trim();
   const extra = opts.extra?.trim();
-  let text = extra
-    ? `Salve, richiesta dal sito:\n${extra.slice(0, 350)}\n\nDove si trova (città / zona): \n\nSe vi è comodo, vi mando foto o un breve video della sala.`
-    : WHATSAPP_PREFILL_DEFAULT;
+
+  let text: string;
+  if (raw) {
+    text = raw;
+  } else if (extra) {
+    text =
+      `Salve, richiesta dal sito: ${extra.slice(0, 280).replace(/\s+/g, " ")}. ` +
+      "Dove si trova (città / zona): ________ . " +
+      "Se vi è comodo, vi mando foto o un breve video della sala.";
+  } else {
+    text = WHATSAPP_PREFILL_DEFAULT;
+  }
+
+  // Niente a capo: WA Web / desktop spesso mostrano solo la prima riga
+  text = text.replace(/\r?\n+/g, " ").replace(/\s{2,}/g, " ").trim();
 
   if (opts.withUtm) {
     text = appendUtmToWhatsAppText(text);
@@ -35,13 +46,17 @@ export function whatsappPrefill(opts: BuildOpts = {}): string {
   return text;
 }
 
-/** Link wa.me pronto all’uso */
+/**
+ * Link wa.me pronto all’uso.
+ * Usiamo api.whatsapp.com/send: su Web gestisce meglio il parametro text.
+ */
 export function whatsappHref(opts: BuildOpts = {}): string {
   const text = whatsappPrefill(opts);
-  return `${site.whatsappUrl}?text=${encodeURIComponent(text)}`;
+  const phone = site.phoneTel.replace(/\D/g, "");
+  return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`;
 }
 
-/** Self-test: zona + foto/video presenti, niente testo vuoto */
+/** Self-test: zona + foto/video, senza newline nel testo */
 export function selfTestWhatsappPrefill(): { ok: boolean; message: string } {
   const text = whatsappPrefill();
   const href = whatsappHref();
@@ -49,12 +64,13 @@ export function selfTestWhatsappPrefill(): { ok: boolean; message: string } {
     text.includes("Dove si trova") &&
     text.includes("foto") &&
     text.includes("video") &&
-    href.startsWith(site.whatsappUrl) &&
+    !text.includes("\n") &&
+    href.includes("api.whatsapp.com/send") &&
     href.includes("text=");
   return {
     ok,
     message: ok
-      ? "Tutto collegato: WhatsApp chiede zona e foto/video"
+      ? "Tutto collegato: WhatsApp chiede zona e foto/video (senza a capo)"
       : "Attenzione: prefill WhatsApp incompleto",
   };
 }

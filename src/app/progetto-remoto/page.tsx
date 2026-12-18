@@ -41,7 +41,7 @@ export default function ProgettoRemotoPage() {
       primaryHref="/contatti?tipo=consulenza-remota"
       primaryLabel="Inizia il progetto"
       whatsappLabel="WhatsApp con foto"
-      whatsappPrefill={`Salve, vorrei un progetto acustico a distanza.\n\nDove si trova (città / zona): \n\nVi mando volentieri foto o un breve video della sala (e planimetria se ce l’ho).`}
+      whatsappPrefill="Salve, vorrei un progetto acustico a distanza. Dove si trova (città / zona): ________ . Vi mando volentieri foto o un breve video della sala (e planimetria se ce l’ho)."
     />
   );
 }

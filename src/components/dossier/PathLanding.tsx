@@ -53,7 +53,7 @@ export function PathLanding({
   const waHref =
     whatsappPrefill === WHATSAPP_PREFILL_DEFAULT
       ? whatsappHref()
-      : `${site.whatsappUrl}?text=${encodeURIComponent(whatsappPrefill)}`;
+      : whatsappHref({ raw: whatsappPrefill });
 
   return (
     <div className="nrs-paper pb-24 md:pb-10">
