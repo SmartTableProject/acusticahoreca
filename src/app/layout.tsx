@@ -6,6 +6,7 @@ import { CookieBanner } from "@/components/CookieBanner";
 import { FaqJsonLd, JsonLd } from "@/components/JsonLd";
 import { SiteChrome } from "@/components/SiteChrome";
 import { UtmCapture } from "@/components/UtmCapture";
+import { WhatsAppComposeProvider } from "@/components/WhatsAppCompose";
 import { WhatsAppFab } from "@/components/WhatsAppFab";
 import { site } from "@/data/site";
 import "./globals.css";
@@ -72,12 +73,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <FaqJsonLd />
       </head>
       <body className="flex min-h-full flex-col font-sans antialiased">
-        <SiteChrome>{children}</SiteChrome>
-        <WhatsAppFab />
-        <UtmCapture />
-        <CookieBanner />
-        <Analytics />
-        <VercelAnalytics />
+        <WhatsAppComposeProvider>
+          <SiteChrome>{children}</SiteChrome>
+          <WhatsAppFab />
+          <UtmCapture />
+          <CookieBanner />
+          <Analytics />
+          <VercelAnalytics />
+        </WhatsAppComposeProvider>
       </body>
     </html>
   );

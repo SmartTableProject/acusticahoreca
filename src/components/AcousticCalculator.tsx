@@ -1,11 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useWhatsAppCompose } from "@/components/WhatsAppCompose";
 import { contactTierLinks, site } from "@/data/site";
-import {
-  trackLeadCalculatorCompleted,
-  trackLeadWhatsappClick,
-} from "@/lib/analytics";
+import { trackLeadCalculatorCompleted } from "@/lib/analytics";
 import { readUtm } from "@/lib/utm";
 
 type AltezzaKey = "standard" | "alto" | "volte";
@@ -77,6 +75,7 @@ type Props = {
 };
 
 export function AcousticCalculator({ compact = false }: Props) {
+  const { open: openWhatsAppCompose } = useWhatsAppCompose();
   const [mq, setMq] = useState(80);
   const [altezza, setAltezza] = useState<AltezzaKey>("standard");
   const [criticita, setCriticita] = useState<CriticitaKey>("media");
@@ -88,22 +87,6 @@ export function AcousticCalculator({ compact = false }: Props) {
     [mq, altezzaCfg.multi, critCfg.factor],
   );
 
-  function buildWhatsAppUrl() {
-    const utm = readUtm();
-    const utmTail = Object.entries(utm)
-      .filter(([, v]) => v)
-      .map(([k, v]) => `${k}=${v}`)
-      .join(" ");
-    // Una sola riga: WA Web taglia tutto dopo il primo a capo
-    const text =
-      `Salve, ho usato il calcolatore su acusticahoreca.it: sala di ${mq} mq, soffitto ${altezzaCfg.wa}, superfici ${critCfg.wa} (stima ${result.rangeMinMq}-${result.rangeMaxMq} mq fonoassorbenti). ` +
-      "Dove si trova (città / zona): ________ . " +
-      "Se vi è comodo, vi mando foto o un breve video della sala così potete farmi una stima più precisa." +
-      (utmTail ? ` [${utmTail}]` : "");
-    const phone = site.phoneTel.replace(/\D/g, "");
-    return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`;
-  }
-
   function onWhatsApp() {
     trackLeadCalculatorCompleted({
       mq_sala: mq,
@@ -111,7 +94,17 @@ export function AcousticCalculator({ compact = false }: Props) {
       criticita: critCfg.wa,
       mq_stimati: `${result.rangeMinMq}-${result.rangeMaxMq}`,
     });
-    trackLeadWhatsappClick({ source_section: "acoustic_calculator" });
+    const utm = readUtm();
+    const utmTail = Object.entries(utm)
+      .filter(([, v]) => v)
+      .map(([k, v]) => `${k}=${v}`)
+      .join(" ");
+    openWhatsAppCompose({
+      source: "acoustic_calculator",
+      extra:
+        `Calcolatore: sala ${mq} mq, soffitto ${altezzaCfg.wa}, superfici ${critCfg.wa} (stima ${result.rangeMinMq}-${result.rangeMaxMq} mq)` +
+        (utmTail ? ` [${utmTail}]` : ""),
+    });
   }
 
   function preventivoHref() {
@@ -237,15 +230,13 @@ export function AcousticCalculator({ compact = false }: Props) {
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <a
-          href={buildWhatsAppUrl()}
-          target="_blank"
-          rel="noopener noreferrer"
+        <button
+          type="button"
           onClick={onWhatsApp}
           className="inline-flex cursor-pointer items-center bg-[#25D366] px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white hover:brightness-95"
         >
           Preventivo esatto su WhatsApp (24-48h)
-        </a>
+        </button>
         <a
           href={preventivoHref()}
           onClick={() =>

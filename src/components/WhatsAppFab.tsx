@@ -1,20 +1,26 @@
 "use client";
 
-import { trackWhatsAppClick } from "@/lib/analytics";
+import { useWhatsAppCompose } from "@/components/WhatsAppCompose";
 import { whatsappHref } from "@/lib/whatsapp";
 
 /**
- * Pulsante WhatsApp sempre visibile — etichetta chiara, non solo icona.
- * Alza la posizione se c’è il banner cookie (variabile CSS --nrs-fab-lift).
+ * Pulsante WhatsApp sempre visibile — apre il foglio leggero (zona + foto).
+ * href = fallback senza JS.
  */
 export function WhatsAppFab() {
+  const { open } = useWhatsAppCompose();
+
   return (
     <a
       href={whatsappHref({ withUtm: true })}
+      data-wa-source="fab"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Scrivici su WhatsApp per un preventivo"
-      onClick={() => trackWhatsAppClick("fab")}
+      onClick={(e) => {
+        e.preventDefault();
+        open({ source: "fab" });
+      }}
       className="fixed right-3 z-[90] flex items-center gap-2 rounded-full bg-[#25D366] py-2.5 pl-3 pr-4 text-white shadow-lg transition hover:scale-[1.03] hover:brightness-95 sm:right-4"
       style={{ bottom: "max(1.25rem, var(--nrs-fab-lift, 1.25rem))" }}
     >
